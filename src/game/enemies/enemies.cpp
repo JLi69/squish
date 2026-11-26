@@ -55,8 +55,68 @@ void Enemy::moveEnemy(Level &level) {
 	activateTranslationAnimation(displayPos.x, float(x), displayPos.y, float(y));
 }
 
+std::vector<uint32_t> Enemy::getNeighborDistances(const Level &level) {
+	std::vector<uint32_t> distances;
+	distances.reserve(4);
+	for(int i = 0; i < 4; i++) {
+		int tilex = x + enemies::DIRECTION_X[i],
+			tiley = y + enemies::DIRECTION_Y[i];
+		uint32_t dist = level.getDistToPlayer(tilex, tiley);
+		distances.push_back(dist);
+	}
+	return distances;
+}
+
 void Enemy::updateDir(const Level &level, const Player &player) {
-	setDir(0, 0);
+	if(translationAnimationActive)
+		return;
+
+	std::vector<uint32_t> distances = getNeighborDistances(level);
+	uint32_t minDist = UINT32_MAX;
+	for(auto dist : distances)
+		minDist = std::min(dist, minDist);
+
+	// Get the possible directions the enemy can move in
+	std::vector<int> directions;
+	for(int i = 0; i < distances.size(); i++) {
+		uint32_t dist = distances.at(i);
+		if(dist == minDist && dist != UINT32_MAX)
+			directions.push_back(i);
+	}
+
+	int dirIndex = -1;
+	if(directions.empty()) {
+		setDir(0, 0);
+		return;
+	}
+	else {
+		dirIndex = directions.at(0);
+
+		// Attempt to see if we can go in the 'preferred' direction
+		// We alternate between up and down in order to have the enemy
+		// move in a more natural 'diagonal' pattern
+		for(const int index : directions) {
+			if(currentStep % 2 == enemies::PRIORITIZE_VERTICAL) {
+				// Vertical
+				if(enemies::DIRECTION_Y[index] == 0)
+					continue;
+				dirIndex = index;
+			}
+			else if(currentStep % 2 == enemies::PRIORITIZE_HORIZONTAL) {
+				// Horizontal
+				if(enemies::DIRECTION_X[index] == 0)
+					continue;
+				dirIndex = index;
+			}
+		}
+	}
+	
+	setDir(enemies::DIRECTION_X[dirIndex], enemies::DIRECTION_Y[dirIndex]);
+
+	if(dirx < 0)
+		sprite.flip = true;
+	else if(dirx > 0)
+		sprite.flip = false;
 }
 
 int Enemy::getDirX() const {

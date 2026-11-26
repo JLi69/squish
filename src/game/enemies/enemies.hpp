@@ -47,6 +47,7 @@ public:
 	void setDir(int dx, int dy);
 	void update(float dt) override;
 	virtual void moveEnemy(Level &level);
+	virtual std::vector<uint32_t> getNeighborDistances(const Level &level);
 	virtual void updateDir(const Level &level, const Player &player);
 
 	int getDirX() const;
@@ -81,7 +82,6 @@ public:
 class Snake : public Enemy {
 public:
 	Snake(int px, int py);
-	void updateDir(const Level &level, const Player &player) override;
 };
 
 class BlueSlime : public Slime {

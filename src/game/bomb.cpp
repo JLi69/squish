@@ -84,3 +84,7 @@ void Bomb::interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelU
 		for(int iy = y - 1; iy <= y + 1; iy++)
 			levelUpdates.push(LevelUpdate(ix, iy, LevelUpdateType::DESTROY));
 }
+
+void Bomb::updateDir(const Level &level, const Player &player) {
+	setDir(0, 0);
+}
