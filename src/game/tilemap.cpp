@@ -130,10 +130,9 @@ void Tile::initTiles(const char *path) {
 		std::vector<std::string> tags = str_utils::split(entry.getVar("tags"), ",");
 		for(const auto &tag : tags) {
 			std::string trimmedTag = str_utils::trim(tag);
-			if(trimmedTag == "can_push")
-				tile.canPush = true;
-			else if(trimmedTag == "cannot_destroy")
-				tile.indestructible = true;
+			tile.canPush |= (trimmedTag == "can_push");
+			tile.indestructible |= (trimmedTag == "cannot_destroy");
+			tile.enemiesCanDestroy |= (trimmedTag == "enemies_can_destroy");
 		}
 		nameToTile[entry.name] = tile;
 	}

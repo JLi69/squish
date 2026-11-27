@@ -150,7 +150,10 @@ bool displaySprite(
 	
 	// Display shadow
 	if(sprite.drawShadow) {
-		glm::vec3 shadowPos = glm::vec3(sprite.shadowOffset + pos, 1.0f);
+		glm::vec2 shadowOffset = sprite.shadowOffset;
+		if(sprite.flip)
+			shadowOffset.x *= -1.0f;
+		glm::vec3 shadowPos = glm::vec3(shadowOffset + pos, 1.0f);
 		shadowShader.use();
 		glm::mat4 shadowTransform = glm::mat4(1.0f);
 		shadowTransform = glm::translate(shadowTransform, shadowPos);

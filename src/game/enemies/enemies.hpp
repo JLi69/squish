@@ -30,6 +30,10 @@ protected:
 	Color bloodColor = colors::RED;
 	
 	AnimationValue attackOffsetX, attackOffsetY;
+	// The rotation of the enemy if they have a walking animation
+	AnimationValue walkingAnimation;
+	bool walkingAnimationActive = false;
+	bool useWalkingAnimation = false;
 
 	float gooAmt = 1.0f / 12.0f;
 
@@ -44,10 +48,11 @@ public:
 	bool attackAnimationActive = false;
 	bool canGiveGoo = false;
 
+	void updateCurrentStep();
 	void setDir(int dx, int dy);
 	void update(float dt) override;
 	virtual void moveEnemy(Level &level);
-	virtual std::vector<uint32_t> getNeighborDistances(const Level &level);
+	virtual std::vector<uint32_t> getNeighborDistances(const Level &level) const;
 	virtual void updateDir(const Level &level, const Player &player);
 
 	int getDirX() const;
@@ -87,6 +92,15 @@ public:
 class BlueSlime : public Slime {
 public:
 	BlueSlime(int px, int py);
+};
+
+class Bug : public Enemy {
+	Timer digTimer;
+public:
+	Bug(int px, int py);
+	std::vector<uint32_t> getNeighborDistances(const Level &level) const override;
+	void interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelUpdates) override;
+	void update(float dt) override;
 };
 
 typedef std::function<std::unique_ptr<Enemy>(int, int)> EnemySpawner;

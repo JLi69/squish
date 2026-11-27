@@ -121,6 +121,7 @@ const std::map<std::pair<int, int>, PushedTile>& Level::getPushedTiles() const {
 
 void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 	distToPlayer.clear();
+	distToPlayerThruTiles.clear();
 
 	struct BFSQueueItem {
 		int x, y;
@@ -132,7 +133,9 @@ void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 
 	const int DIFF_X[] = { 1, -1, 0, 0 };
 	const int DIFF_Y[] = { 0, 0, 1, -1 };
-
+	
+	// Set the distances from the player based on whether it is possible to
+	// directly access the player's position without breaking any tiles
 	while(!bfsQueue.empty()) {
 		BFSQueueItem top = bfsQueue.front();
 		bfsQueue.pop();
@@ -155,12 +158,45 @@ void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 			});
 		}
 	}
+
+	// Set the distances but it might be required to break some tiles	
+	bfsQueue.push({ .x = playerx, .y = playery, .dist = 0 });
+	while(!bfsQueue.empty()) {
+		BFSQueueItem top = bfsQueue.front();
+		bfsQueue.pop();
+		if(top.dist > maxDepth)
+			continue;
+		if(distToPlayerThruTiles.count({ top.x, top.y }))
+			continue;
+		if(!getWallTile(top.x, top.y).enemiesCanDestroy 
+			&& !getWallTile(top.x, top.y).isEmpty())
+			continue;
+		distToPlayerThruTiles[{ top.x, top.y }] = top.dist;
+		for(int i = 0; i < 4; i++) {
+			int adjx = top.x + DIFF_X[i],
+				adjy = top.y + DIFF_Y[i];
+			if(distToPlayerThruTiles.count({ adjx, adjy }) 
+				&& distToPlayerThruTiles.at({ adjx, adjy }) <= top.dist + 1)
+				continue;
+			bfsQueue.push({ 
+				.x = top.x + DIFF_X[i], 
+				.y = top.y + DIFF_Y[i],
+				.dist = top.dist + 1,
+			});
+		}
+	}
 }
 
 uint32_t Level::getDistToPlayer(int x, int y) const {
 	if(!distToPlayer.count({ x, y }))
 		return UINT32_MAX;
 	return distToPlayer.at({ x, y });
+}
+
+uint32_t Level::getDistToPlayerThruTiles(int x, int y) const {
+	if(!distToPlayerThruTiles.count({ x, y }))
+		return UINT32_MAX;
+	return distToPlayerThruTiles.at({ x, y });
 }
 
 void Level::applyLevelUpdates(

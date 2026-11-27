@@ -6,9 +6,10 @@ const int ROOM_DIST = 5;
 const int MARGIN = 16;
 
 const EnemySpawnWeights CAVE_ENEMIES = {
-	{ 9, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
+	{ 8, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
 	{ 6, [](int x, int y) { return std::make_unique<Snake>(x, y); } },
-	{ 3, [](int x, int y) { return std::make_unique<BlueSlime>(x, y); } },
+	{ 5, [](int x, int y) { return std::make_unique<Bug>(x, y); } },
+	{ 2, [](int x, int y) { return std::make_unique<BlueSlime>(x, y); } },
 };
 
 static void createDungeonRoom(

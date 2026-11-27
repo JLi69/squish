@@ -39,6 +39,12 @@
 	"flip" = "true";
 }
 
+"bug" {
+	"target" = "texture2d";
+	"path" = "assets/textures/enemies/bug.png";
+	"flip" = "true";
+}
+
 "particle" {
 	"target" = "texture2d";
 	"path" = "assets/textures/particle.png";

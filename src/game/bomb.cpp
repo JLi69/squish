@@ -10,6 +10,7 @@ Bomb::Bomb(int px, int py) {
 	moveEnemyTimer.active = false;
 	default_offset += glm::vec2(0.05f, -0.1f);
 	sprite.offset = default_offset;
+	sprite.flip = false;
 
 	sprite.shadowScale = glm::vec2(1.0f, 0.3f);
 	sprite.shadowOffset = glm::vec2(0.0f, -0.225f);

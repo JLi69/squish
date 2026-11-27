@@ -22,6 +22,22 @@ void Enemy::initEnemy(int px, int py, const std::string &texId, float scale) {
 	squishyAnimation.loop = true;
 
 	health = maxHealth;
+
+	// Randomize the direction the enemy is initially facing
+	if(rand() % 2 == 0)
+		sprite.flip = true;
+	else
+		sprite.flip = false;
+
+	// Randomize the direction the 'squish' animation is going in
+	if(rand() % 2 == 0)
+		squishyAnimation.direction = -1.0f;
+	else
+		squishyAnimation.direction = 1.0f;
+}
+
+void Enemy::updateCurrentStep() {
+	currentStep++;
 }
 
 void Enemy::setDir(int dx, int dy) {
@@ -33,14 +49,43 @@ void Enemy::update(float dt) {
 	Actor::update(dt);	
 
 	if(attackOffsetX.time <= 0.0f || attackOffsetY.time <= 0.0f)
-		attackAnimationActive = false;
+		attackAnimationActive = false;	
 
 	if(attackAnimationActive) {
 		attackOffsetX.update(dt);
 		attackOffsetY.update(dt);
 	}
 	
-	squishyAnimation.update(dt);
+	// Update walking animation
+	if(useWalkingAnimation && !(dirx == 0 && diry == 0) && !walkingAnimationActive) {
+		// Switch on the walking animation
+		walkingAnimationActive = true;
+		walkingAnimation = AnimationValue(-5.0f, 5.0f, TRANSLATION_ANIMATION_LENGTH * 0.8f);
+		if(rand() % 2 == 0)
+			walkingAnimation.direction *= -1.0f;
+		walkingAnimation.loop = true;
+		walkingAnimation.time = 0.5f;
+	}
+	else if(dirx == 0 && diry == 0 && walkingAnimationActive) {
+		walkingAnimationActive = false;
+		squishyAnimation.time = randf_range(0.0f, 1.0f);
+	}
+
+	if(useWalkingAnimation && walkingAnimationActive) {
+		sprite.rotation = walkingAnimation.value();
+		if(translationAnimationActive) {
+			float factor = 8.0f * (1.0f - std::pow(2.0f * translateX.time - 1.0f, 6.0f));
+			sprite.rotation *= factor;
+		}
+		walkingAnimation.update(dt);
+	}
+	else if(useWalkingAnimation)
+		sprite.rotation = 0.0f;
+
+	if(!walkingAnimationActive)
+		squishyAnimation.update(dt);
+	else
+		squishyAnimation.time = 0.0f;
 	sprite.scale.y = squishyAnimation.value();
 	sprite.offset.y = default_offset.y + (sprite.scale.y - default_scale) / 2.0f;
 }
@@ -48,14 +93,13 @@ void Enemy::update(float dt) {
 void Enemy::moveEnemy(Level &level) {
 	if(!level.getWallTile(x + dirx, y + diry).isEmpty() || level.isBlocked(x + dirx, y + diry))
 		return;
-	currentStep++;
 	glm::vec2 displayPos = getDisplayPos();
 	x += dirx;
 	y += diry;
 	activateTranslationAnimation(displayPos.x, float(x), displayPos.y, float(y));
 }
 
-std::vector<uint32_t> Enemy::getNeighborDistances(const Level &level) {
+std::vector<uint32_t> Enemy::getNeighborDistances(const Level &level) const {
 	std::vector<uint32_t> distances;
 	distances.reserve(4);
 	for(int i = 0; i < 4; i++) {
@@ -70,6 +114,10 @@ std::vector<uint32_t> Enemy::getNeighborDistances(const Level &level) {
 void Enemy::updateDir(const Level &level, const Player &player) {
 	if(translationAnimationActive)
 		return;
+	if(player.isDead()) {
+		setDir(0, 0);
+		return;
+	}
 
 	std::vector<uint32_t> distances = getNeighborDistances(level);
 	uint32_t minDist = UINT32_MAX;

@@ -24,7 +24,7 @@
 
 "dirt" {
 	"id" = "4";
-	"tags" = "can_push";
+	"tags" = "can_push,enemies_can_destroy";
 	"tex_coords" = "4.0, 0.0";
 }
 

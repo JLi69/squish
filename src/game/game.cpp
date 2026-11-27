@@ -6,7 +6,7 @@
 #include <random>
 #include "audio.hpp"
 
-const int MAX_PLAYER_DIST_DEPTH = 15;
+const int MAX_PLAYER_DIST_DEPTH = 12;
 
 // Remove nullptr instances from a vector of unique_ptrs, stop when maxRemove
 // items are removed. However, if maxRemove is negative, remove all nullptr
@@ -280,6 +280,7 @@ void Game::update(float dt) {
 			int prevx = enemy->x;
 			int prevy = enemy->y;
 			enemy->moveEnemy(level);
+			enemy->updateCurrentStep();
 			bool undoMove = enemy->isInsideTile(level)
 				|| enemyPositions.count({ enemy->x, enemy->y })
 				|| (enemy->x == player.x && enemy->y == player.y);
