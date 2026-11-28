@@ -13,3 +13,8 @@
 	"rolloff" = "2.5";
 	"pitch" = "1.7";
 }
+
+"dig" {
+	"path" = "assets/sfx/dig.wav";
+	"rolloff" = "0.7";
+}

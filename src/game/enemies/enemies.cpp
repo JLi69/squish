@@ -121,8 +121,11 @@ void Enemy::updateDir(const Level &level, const Player &player) {
 
 	std::vector<uint32_t> distances = getNeighborDistances(level);
 	uint32_t minDist = UINT32_MAX;
-	for(auto dist : distances)
+	for(auto dist : distances) {
+		if(dist > maxPursueDist)
+			continue;
 		minDist = std::min(dist, minDist);
+	}
 
 	// Get the possible directions the enemy can move in
 	std::vector<int> directions;

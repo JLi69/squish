@@ -6,7 +6,7 @@
 #include <random>
 #include "audio.hpp"
 
-const int MAX_PLAYER_DIST_DEPTH = 12;
+const int MAX_PLAYER_DIST_DEPTH = 16;
 
 // Remove nullptr instances from a vector of unique_ptrs, stop when maxRemove
 // items are removed. However, if maxRemove is negative, remove all nullptr

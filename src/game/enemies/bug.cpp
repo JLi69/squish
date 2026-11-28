@@ -1,4 +1,5 @@
 #include "enemies.hpp"
+#include "audio.hpp"
 
 const float BUG_DIG_TIME = 0.8f;
 
@@ -42,6 +43,7 @@ void Bug::interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelUp
 	if(!level.getWallTile(x + dirx, y + diry).enemiesCanDestroy)
 		return;
 
+	SNDSRC->playid("dig", glm::vec3(float(x), float(y), 0.0f));
 	levelUpdates.push(LevelUpdate(x + dirx, y + diry, LevelUpdateType::DESTROY));
 }
 

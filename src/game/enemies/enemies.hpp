@@ -21,6 +21,7 @@ namespace enemies {
 
 class Enemy : public Actor {
 protected:
+	unsigned int maxPursueDist = 12;
 	AnimationValue squishyAnimation;
 	glm::vec2 default_offset = glm::vec2(0.0f);
 	float default_scale = 1.0f;	
