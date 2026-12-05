@@ -21,10 +21,10 @@ namespace enemies {
 
 class Enemy : public Actor {
 protected:
-	unsigned int maxPursueDist = 12;
+	float maxPursueDist = 12.0f;
 	AnimationValue squishyAnimation;
-	glm::vec2 default_offset = glm::vec2(0.0f);
-	float default_scale = 1.0f;	
+	glm::vec2 defaultOffset = glm::vec2(0.0f);
+	float defaultScale = 1.0f;	
 	int damage = 1;
 
 	int dirx = 0, diry = 0;
@@ -48,12 +48,13 @@ public:
 	Timer attackTimer;
 	bool attackAnimationActive = false;
 	bool canGiveGoo = false;
+	bool canPush = true;
 
 	void updateCurrentStep();
 	void setDir(int dx, int dy);
 	void update(float dt) override;
 	virtual void moveEnemy(Level &level);
-	virtual std::vector<uint32_t> getNeighborDistances(const Level &level) const;
+	virtual std::vector<float> getNeighborDistances(const Level &level) const;
 	virtual void updateDir(const Level &level, const Player &player);
 
 	int getDirX() const;
@@ -99,9 +100,14 @@ class Bug : public Enemy {
 	Timer digTimer;
 public:
 	Bug(int px, int py);
-	std::vector<uint32_t> getNeighborDistances(const Level &level) const override;
+	std::vector<float> getNeighborDistances(const Level &level) const override;
 	void interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelUpdates) override;
 	void update(float dt) override;
+};
+
+class Eyeball : public Enemy {
+public:
+	Eyeball(int px, int py);
 };
 
 typedef std::function<std::unique_ptr<Enemy>(int, int)> EnemySpawner;

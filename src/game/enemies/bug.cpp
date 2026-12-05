@@ -16,13 +16,13 @@ Bug::Bug(int px, int py) {
 	digTimer = Timer(BUG_DIG_TIME, true);
 }
 
-std::vector<uint32_t> Bug::getNeighborDistances(const Level &level) const {
-	std::vector<uint32_t> distances;
+std::vector<float> Bug::getNeighborDistances(const Level &level) const {
+	std::vector<float> distances;
 	distances.reserve(4);
 	for(int i = 0; i < 4; i++) {
 		int tilex = x + enemies::DIRECTION_X[i],
 			tiley = y + enemies::DIRECTION_Y[i];
-		uint32_t dist = level.getDistToPlayerThruTiles(tilex, tiley);
+		float dist = level.getDistToPlayerThruTiles(tilex, tiley);
 		distances.push_back(dist);
 	}
 	return distances;

@@ -1,5 +1,6 @@
 #include "level.hpp"
 #include "tilemap_gfx.hpp"
+#include "enemies/enemies.hpp"
 #include <queue>
 
 PushedTile::PushedTile(int startx, int starty, int dirx, int diry, Tile t) {
@@ -21,8 +22,8 @@ PushedTile::PushedTile(int startx, int starty, int dirx, int diry, Tile t) {
 }
 
 LevelUpdate::LevelUpdate(int px, int py, LevelUpdateType update) {
-	x = px;
-	y = py;
+	position.x = px;
+	position.y = py;
 	updateType = update;
 }
 
@@ -125,21 +126,25 @@ void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 
 	struct BFSQueueItem {
 		int x, y;
-		uint32_t dist;
+		float dist;
+		int depth;
+	};
+
+	struct CmpDist {
+		bool operator() (const BFSQueueItem &x, const BFSQueueItem &y) {
+			return x.dist > y.dist;
+		}
 	};
 
 	std::queue<BFSQueueItem> bfsQueue;
-	bfsQueue.push({ .x = playerx, .y = playery, .dist = 0 });
+	bfsQueue.push({ .x = playerx, .y = playery, .dist = 0.0f, .depth = 0 });
 
-	const int DIFF_X[] = { 1, -1, 0, 0 };
-	const int DIFF_Y[] = { 0, 0, 1, -1 };
-	
 	// Set the distances from the player based on whether it is possible to
 	// directly access the player's position without breaking any tiles
 	while(!bfsQueue.empty()) {
 		BFSQueueItem top = bfsQueue.front();
 		bfsQueue.pop();
-		if(top.dist > maxDepth)
+		if(top.depth > maxDepth)
 			continue;
 		if(distToPlayer.count({ top.x, top.y }))
 			continue;
@@ -147,24 +152,27 @@ void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 			continue;
 		distToPlayer[{ top.x, top.y }] = top.dist;
 		for(int i = 0; i < 4; i++) {
-			int adjx = top.x + DIFF_X[i],
-				adjy = top.y + DIFF_Y[i];
-			if(distToPlayer.count({ adjx, adjy }) && distToPlayer.at({ adjx, adjy }) <= top.dist + 1)
+			int adjx = top.x + enemies::DIRECTION_X[i],
+				adjy = top.y + enemies::DIRECTION_Y[i];
+			if(distToPlayer.count({ adjx, adjy }) 
+				&& distToPlayer.at({ adjx, adjy }) <= top.dist + 1.0f)
 				continue;
 			bfsQueue.push({ 
-				.x = top.x + DIFF_X[i], 
-				.y = top.y + DIFF_Y[i],
-				.dist = top.dist + 1,
+				.x = adjx, 
+				.y = adjy,
+				.dist = top.dist + 1.0f,
+				.depth = top.depth + 1,
 			});
 		}
 	}
 
-	// Set the distances but it might be required to break some tiles	
-	bfsQueue.push({ .x = playerx, .y = playery, .dist = 0 });
-	while(!bfsQueue.empty()) {
-		BFSQueueItem top = bfsQueue.front();
-		bfsQueue.pop();
-		if(top.dist > maxDepth)
+	// Set the distances but it might be required to break some tiles
+	std::priority_queue<BFSQueueItem, std::vector<BFSQueueItem>, CmpDist> distQueue;
+	distQueue.push({ .x = playerx, .y = playery, .dist = 0.0f, .depth = 0 });
+	while(!distQueue.empty()) {
+		BFSQueueItem top = distQueue.top();
+		distQueue.pop();
+		if(top.depth > maxDepth)
 			continue;
 		if(distToPlayerThruTiles.count({ top.x, top.y }))
 			continue;
@@ -173,29 +181,35 @@ void Level::updateDistToPlayerMap(int playerx, int playery, int maxDepth) {
 			continue;
 		distToPlayerThruTiles[{ top.x, top.y }] = top.dist;
 		for(int i = 0; i < 4; i++) {
-			int adjx = top.x + DIFF_X[i],
-				adjy = top.y + DIFF_Y[i];
+			int adjx = top.x + enemies::DIRECTION_X[i],
+				adjy = top.y + enemies::DIRECTION_Y[i];
+
+			float additionalDist = 1.0f;
+			if(!getWallTile(adjx, adjy).isEmpty())
+				additionalDist = 1.5f;
+
 			if(distToPlayerThruTiles.count({ adjx, adjy }) 
-				&& distToPlayerThruTiles.at({ adjx, adjy }) <= top.dist + 1)
-				continue;
-			bfsQueue.push({ 
-				.x = top.x + DIFF_X[i], 
-				.y = top.y + DIFF_Y[i],
-				.dist = top.dist + 1,
+				&& distToPlayerThruTiles.at({ adjx, adjy }) <= top.dist + additionalDist)
+				continue;	
+			distQueue.push({ 
+				.x = adjx, 
+				.y = adjy,
+				.dist = top.dist + additionalDist,
+				.depth = top.depth + 1,
 			});
 		}
 	}
 }
 
-uint32_t Level::getDistToPlayer(int x, int y) const {
+float Level::getDistToPlayer(int x, int y) const {
 	if(!distToPlayer.count({ x, y }))
-		return UINT32_MAX;
+		return INFINITY;
 	return distToPlayer.at({ x, y });
 }
 
-uint32_t Level::getDistToPlayerThruTiles(int x, int y) const {
+float Level::getDistToPlayerThruTiles(int x, int y) const {
 	if(!distToPlayerThruTiles.count({ x, y }))
-		return UINT32_MAX;
+		return INFINITY;
 	return distToPlayerThruTiles.at({ x, y });
 }
 
@@ -206,24 +220,23 @@ void Level::applyLevelUpdates(
 ) {
 	while(!levelUpdates.empty()) {
 		LevelUpdate update = levelUpdates.top();
-		const Tile tile = getWallTile(update.x, update.y);
+		const Tile tile = getWallTile(update.position.x, update.position.y);
 
 		switch(update.updateType) {
 		case LevelUpdateType::DESTROY:
 			if(!tile.indestructible && !tile.isEmpty()) {
-				setWallTile(update.x, update.y, Tile());
-				addTileParticles(
-					particles,
-					rand() % 8 + 8,
-					glm::vec2(float(update.x) + 0.5f, float(update.y) + 0.5f),
-					tile
+				setWallTile(update.position.x, update.position.y, Tile());
+				glm::vec2 center = glm::vec2(
+					float(update.position.x) + 0.5f,
+					float(update.position.y) + 0.5f
 				);
+				addTileParticles(particles, rand() % 8 + 8, center, tile);
 			}
 			
 			for(int dx = -1; dx <= 1; dx++) {
 				for(int dy = -1; dy <= 1; dy++) {
-					int x = update.x + dx,
-						y = update.y + dy;
+					int x = update.position.x + dx,
+						y = update.position.y + dy;
 					if(!pushedTiles.count({ x, y }))
 						continue;
 					PushedTile pushed = pushedTiles.at({ x, y });
@@ -231,7 +244,8 @@ void Level::applyLevelUpdates(
 						pushed.translateX.value() + 0.5f,
 						pushed.translateY.value() + 0.5f
 					);
-					bool destroy = pushed.destinationX == update.x && pushed.destinationY == update.y;
+					bool destroy = pushed.destinationX == update.position.x 
+						&& pushed.destinationY == update.position.y;
 					destroy = destroy || (dx == 0 && dy == 0);
 					if(destroy) {
 						addTileParticles(particles, rand() % 8 + 8, pushedPos, pushed.tile);
@@ -240,8 +254,8 @@ void Level::applyLevelUpdates(
 				}
 			}	
 			
-			for(int x = update.x - 1; x <= update.x + 1; x++) {
-				for(int y = update.y - 1; y <= update.y + 1; y++) {
+			for(int x = update.position.x - 1; x <= update.position.x + 1; x++) {
+				for(int y = update.position.y - 1; y <= update.position.y + 1; y++) {
 					std::pair<int, int> chunkpos;
 					chunkpos.first = tileToChunkCoord(x);
 					chunkpos.second = tileToChunkCoord(y);

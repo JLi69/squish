@@ -6,18 +6,18 @@ void Enemy::initEnemy(int px, int py, const std::string &texId, float scale) {
 	x = px;
 	y = py;
 
-	default_offset = enemies::DEFAULT_ENEMY_OFFSET;
-	default_scale = scale;
+	defaultOffset = enemies::DEFAULT_ENEMY_OFFSET;
+	defaultScale = scale;
 
 	sprite = Sprite(texId, glm::vec2(0.0f, 0.0f));
-	sprite.offset = default_offset;
-	sprite.scale = glm::vec2(default_scale, default_scale);	
+	sprite.offset = defaultOffset;
+	sprite.scale = glm::vec2(defaultScale, defaultScale);	
 
 	moveEnemyTimer = Timer(1.0f, true);
 	moveEnemyTimer.currentTime = randf_range(0.0f, 1.0f);
 	attackTimer = Timer(0.75f, true);
 
-	squishyAnimation = AnimationValue(default_scale - 0.05f, default_scale + 0.05f, 0.5f);
+	squishyAnimation = AnimationValue(defaultScale - 0.05f, defaultScale + 0.05f, 0.5f);
 	squishyAnimation.time = randf_range(0.0f, 1.0f);
 	squishyAnimation.loop = true;
 
@@ -87,7 +87,7 @@ void Enemy::update(float dt) {
 	else
 		squishyAnimation.time = 0.0f;
 	sprite.scale.y = squishyAnimation.value();
-	sprite.offset.y = default_offset.y + (sprite.scale.y - default_scale) / 2.0f;
+	sprite.offset.y = defaultOffset.y + (sprite.scale.y - defaultScale) / 2.0f;
 }
 
 void Enemy::moveEnemy(Level &level) {
@@ -99,13 +99,13 @@ void Enemy::moveEnemy(Level &level) {
 	activateTranslationAnimation(displayPos.x, float(x), displayPos.y, float(y));
 }
 
-std::vector<uint32_t> Enemy::getNeighborDistances(const Level &level) const {
-	std::vector<uint32_t> distances;
+std::vector<float> Enemy::getNeighborDistances(const Level &level) const {
+	std::vector<float> distances;
 	distances.reserve(4);
 	for(int i = 0; i < 4; i++) {
 		int tilex = x + enemies::DIRECTION_X[i],
 			tiley = y + enemies::DIRECTION_Y[i];
-		uint32_t dist = level.getDistToPlayer(tilex, tiley);
+		float dist = level.getDistToPlayer(tilex, tiley);
 		distances.push_back(dist);
 	}
 	return distances;
@@ -119,8 +119,8 @@ void Enemy::updateDir(const Level &level, const Player &player) {
 		return;
 	}
 
-	std::vector<uint32_t> distances = getNeighborDistances(level);
-	uint32_t minDist = UINT32_MAX;
+	std::vector<float> distances = getNeighborDistances(level);
+	float minDist = INFINITY;
 	for(auto dist : distances) {
 		if(dist > maxPursueDist)
 			continue;
@@ -130,8 +130,8 @@ void Enemy::updateDir(const Level &level, const Player &player) {
 	// Get the possible directions the enemy can move in
 	std::vector<int> directions;
 	for(int i = 0; i < distances.size(); i++) {
-		uint32_t dist = distances.at(i);
-		if(dist == minDist && dist != UINT32_MAX)
+		float dist = distances.at(i);
+		if(dist == minDist && dist != INFINITY)
 			directions.push_back(i);
 	}
 

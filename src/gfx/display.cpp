@@ -185,7 +185,11 @@ bool displayParticle(const Particle &particle, const Level &level, const glm::ma
 	if(particle.sprite.onTop)
 		z = -1.0f;
 	else
-		z = getZFromY(particle.floory, float(level.getTopY()), float(level.getBottomY()));
+		z = getZFromY(
+			particle.floory - particle.sprite.scale.y / 2.0f,
+			float(level.getTopY()), 
+			float(level.getBottomY())
+		);
 	glm::vec3 displayPos = glm::vec3(particle.position.x + particle.sprite.offset.x, displayy, z);
 	glm::mat4 transform = glm::mat4(1.0f);
 	transform = glm::translate(transform, displayPos);

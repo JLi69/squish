@@ -45,6 +45,12 @@
 	"flip" = "true";
 }
 
+"eyeball" {
+	"target" = "texture2d";
+	"path" = "assets/textures/enemies/eyeball.png";
+	"flip" = "true";
+}
+
 "particle" {
 	"target" = "texture2d";
 	"path" = "assets/textures/particle.png";

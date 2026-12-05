@@ -7,7 +7,7 @@ Slime::Slime(int px, int py) {
 	sprite.shadowScale = glm::vec2(1.3f, 0.65f);
 	sprite.shadowOffset = glm::vec2(0.0f, -0.02f);	
 
-	squishyAnimation = AnimationValue(default_scale - 0.1f, default_scale + 0.1f, 0.5f);
+	squishyAnimation = AnimationValue(defaultScale - 0.1f, defaultScale + 0.1f, 0.5f);
 	squishyAnimation.time = randf_range(0.0f, 1.0f);
 	squishyAnimation.loop = true;
 

@@ -9,6 +9,7 @@ const EnemySpawnWeights CAVE_ENEMIES = {
 	{ 8, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
 	{ 6, [](int x, int y) { return std::make_unique<Snake>(x, y); } },
 	{ 5, [](int x, int y) { return std::make_unique<Bug>(x, y); } },
+	{ 3, [](int x, int y) { return std::make_unique<Eyeball>(x, y); } },
 	{ 2, [](int x, int y) { return std::make_unique<BlueSlime>(x, y); } },
 };
 

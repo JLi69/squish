@@ -23,7 +23,16 @@ enum LevelUpdateType {
 };
 
 struct LevelUpdate {
-	int x, y;
+	union {
+		struct {
+			int x, y;
+		} position;
+		// x, y - position of the tile being pushed
+		// dirx, diry - direction the tile is being pushed in
+		struct {
+			int x, y, dirx, diry;
+		} push;
+	};
 	LevelUpdateType updateType;
 	LevelUpdate(int px, int py, LevelUpdateType update);
 };
@@ -32,8 +41,8 @@ class Level {
 	TileMap floorTiles;
 	TileMap wallTiles;
 	std::map<std::pair<int, int>, PushedTile> pushedTiles;
-	std::map<std::pair<int, int>, uint32_t> distToPlayer;
-	std::map<std::pair<int, int>, uint32_t> distToPlayerThruTiles;
+	std::map<std::pair<int, int>, float> distToPlayer;
+	std::map<std::pair<int, int>, float> distToPlayerThruTiles;
 public:
 	// Constructor
 	Level(int lx, int by, int rx, int ty);
@@ -61,8 +70,8 @@ public:
 	const std::map<std::pair<int, int>, PushedTile> &getPushedTiles() const;
 
 	void updateDistToPlayerMap(int playerx, int playery, int maxDepth);
-	uint32_t getDistToPlayer(int x, int y) const;
-	uint32_t getDistToPlayerThruTiles(int x, int y) const;
+	float getDistToPlayer(int x, int y) const;
+	float getDistToPlayerThruTiles(int x, int y) const;
 
 	void applyLevelUpdates(
 		std::stack<LevelUpdate> &levelUpdates,

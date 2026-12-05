@@ -119,6 +119,20 @@ bool Game::pushBlocks(int prevx, int prevy, int &x, int &y) {
 	if(dirx == 0 && diry == 0)
 		return false;
 	if(canPush(level, x, y, dirx, diry) && !level.isBlocked(x, y)) {
+		for(const auto &enemy : enemies) {
+			if(enemy == nullptr)
+				continue;
+			if(enemy->x == x + dirx && enemy->y == y + diry && !enemy->canPush) {
+				int pushedX = enemy->x + dirx;
+				int pushedY = enemy->y + diry;
+				if(level.getWallTile(pushedX, pushedY).isEmpty()) {
+					x = prevx;
+					y = prevy;
+					return false;
+				}
+			}
+		}
+
 		for(auto &enemy : enemies) {
 			if(enemy == nullptr)
 				continue;
