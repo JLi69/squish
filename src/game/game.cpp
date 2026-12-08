@@ -92,6 +92,21 @@ bool Game::pushBlocks(int prevx, int prevy, int &x, int &y) {
 	if(dirx == 0 && diry == 0)
 		return false;
 	if(canPush(level, x, y, dirx, diry) && !level.isBlocked(x, y)) {
+		// Make sure that we are not pushing a block into another block
+		for(int dx = -1; dx <= 1; dx++) {
+			for(int dy = -1; dy <= 1; dy++) {
+				std::pair<int, int> pos = { x + dirx + dx, y + diry + dy };
+				if(!level.getPushedTiles().count(pos))
+					continue;
+				const PushedTile &pushed = level.getPushedTiles().at(pos);
+				if(pushed.destinationX == x + dirx && pushed.destinationY == y + diry) {
+					x = prevx;
+					y = prevy;
+					return false;
+				}
+			}
+		}
+
 		// Check if we can push enemies
 		for(const auto &enemy : enemies) {
 			if(enemy == nullptr)

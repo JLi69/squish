@@ -61,6 +61,9 @@ void Game::updatePlayer(float dt) {
 	movePlayer();
 	int dirx = player.x - prevx,
 		diry = player.y - prevy;
+	if(dirx == 0 && diry == 0)
+		return;
+
 	bool canMove = true;
 
 	// Make sure we aren't running into any pushed tiles
