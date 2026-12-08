@@ -10,11 +10,13 @@ HEADER+=$(wildcard src/common/*.hpp) $(wildcard src/common/*.h)
 HEADER+=$(wildcard src/game/*.hpp) $(wildcard src/game/*.h)
 HEADER+=$(wildcard src/game/enemies/*.hpp) $(wildcard src/game/enemies/*.h)
 
-OBJ=$(SRC:%=%.o)
+OBJ=$(SRC:%=obj/release/%.o)
+DEBUG_OBJ=$(SRC:%=obj/debug/%.o)
 CPP=c++
 BIN_NAME=squish
 INCLUDE=-Iinclude -iquote src/common -iquote src/game/ -iquote src/gfx/
 FLAGS=$(INCLUDE) -std=c++17 -O2
+DEBUG_FLAGS=$(INCLUDE) -std=c++17 -O0 -DDEBUG -g
 LD_FLAGS=-lglfw3
 
 ifeq ($(OS), Windows_NT)
@@ -28,23 +30,43 @@ else
 	LD_FLAGS+=-lGL
 endif
 
-output: $(OBJ)
-	$(CPP) $(OBJ) -o $(BIN_NAME) $(FLAGS) $(LD_FLAGS)
+debug: obj/debug/src $(DEBUG_OBJ) 
+	$(CPP) $(DEBUG_OBJ) -o $(BIN_NAME)_debug $(DEBUG_FLAGS) $(LD_FLAGS)
+	@echo "\e[0;32m>>> Debug build complete.\e[0m"
 
-%.cpp.o: %.cpp $(HEADER)
+release: obj/release/src $(OBJ)
+	$(CPP) $(OBJ) -o $(BIN_NAME) $(FLAGS) $(LD_FLAGS)
+	@echo "\e[0;32m>>> Release build complete.\e[0m"
+
+obj/debug/src:
+	mkdir -p obj/debug/
+	find src/* -type d -exec mkdir -p -- obj/debug/{} \;
+
+obj/release/src:
+	mkdir -p obj/release/
+	find src/* -type d -exec mkdir -p -- obj/release/{} \;
+
+obj/debug/%.cpp.o: %.cpp $(HEADER)
+	$(CPP) $(DEBUG_FLAGS) -c $< -o $@ 
+
+obj/debug/%.c.o: %.c $(HEADER)
+	$(CPP) $(DEBUG_FLAGS) -c $< -o $@ 
+
+obj/release/%.cpp.o: %.cpp $(HEADER)
 	$(CPP) $(FLAGS) -c $< -o $@ 
 
-%.c.o: %.c $(HEADER)
+obj/release/%.c.o: %.c $(HEADER)
 	$(CPP) $(FLAGS) -c $< -o $@ 
 
 clean:
-	rm -f $(OBJ) $(BIN_NAME)
+	rm -f $(BIN_NAME) $(BIN_NAME)_debug
+	rm -rf obj/
 
-run: output
-	./$(BIN_NAME)
+run: debug
+	./$(BIN_NAME)_debug
 
-test_scene:
-	./$(BIN_NAME) --test
+test_scene: debug
+	./$(BIN_NAME)_debug --test
 
 test: $(OBJ)
 	@cd tests && make -j$(nproc)

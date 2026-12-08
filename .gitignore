@@ -1,2 +1,4 @@
 *.o
 squish
+squish_debug
+obj/

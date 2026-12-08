@@ -294,15 +294,17 @@ namespace audio {
 			if(src.getState() != AL_PLAYING && src.getState() != AL_PAUSED)
 				sourcesToDelete.push_back(src.getSrc());
 
-		sources.erase(std::remove_if(
+		auto toRemove = std::remove_if(
 			sources.begin(),
 			sources.end(),
 			[](SoundSource &src) {
 				return src.getState() != AL_PLAYING && src.getState() != AL_PAUSED;
 			}
-		), sources.end());
+		);
+		sources.erase(toRemove, sources.end());
 
-		alDeleteSources(sourcesToDelete.size(), &sourcesToDelete[0]);
+		if(!sourcesToDelete.empty())
+			alDeleteSources(sourcesToDelete.size(), &sourcesToDelete[0]);
 	}
 
 	void SoundSourceManager::pauseAll()

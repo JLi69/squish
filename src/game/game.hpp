@@ -9,6 +9,8 @@
 #include "player.hpp"
 #include "particles.hpp"
 
+const int MAX_PLAYER_DIST_DEPTH = 16;
+
 struct Camera2D {
 	const float MIN_FOLLOW_DIST = 0.05f;
 	glm::vec2 pos = glm::vec2(0.0f);
@@ -40,6 +42,11 @@ class Game {
 	void movePlayer();
 	// Returns true if a block was able to be succesfully pushed
 	bool pushBlocks(int prevx, int prevy, int &x, int &y);
+
+	void processInput();
+	void updatePlayer(float dt);
+	void updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates);
+	void updateParticles(float dt);
 
 	std::stack<std::pair<int, int>> chunksToUpdate;
 public:

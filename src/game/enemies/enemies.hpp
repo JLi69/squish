@@ -20,6 +20,7 @@ namespace enemies {
 }
 
 class Enemy : public Actor {
+	bool pushActionActive = false;
 protected:
 	float maxPursueDist = 12.0f;
 	AnimationValue squishyAnimation;
@@ -42,13 +43,14 @@ protected:
 	unsigned int currentStep = 0;
 
 	void initEnemy(int px, int py, const std::string &texId, float scale);
+	void tryPushing(int dirx, int diry);
 public:
 	int health = 1, maxHealth = 1;
 	Timer moveEnemyTimer;
 	Timer attackTimer;
 	bool attackAnimationActive = false;
 	bool canGiveGoo = false;
-	bool canPush = true;
+	bool canPushEnemy = true;
 
 	void updateCurrentStep();
 	void setDir(int dx, int dy);
@@ -78,6 +80,8 @@ public:
 	unsigned int getGooCoins() const;
 
 	bool isDead() const;
+
+	bool activatePushing(const Level &level);
 };
 
 class Slime : public Enemy {
@@ -108,6 +112,7 @@ public:
 class Eyeball : public Enemy {
 public:
 	Eyeball(int px, int py);
+	void updateDir(const Level &level, const Player &player) override;
 };
 
 typedef std::function<std::unique_ptr<Enemy>(int, int)> EnemySpawner;

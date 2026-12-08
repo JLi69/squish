@@ -1,0 +1,245 @@
+#include "game.hpp"
+#include "app.hpp"
+#include "bomb.hpp"
+#include "audio.hpp"
+
+// Remove nullptr instances from a vector of unique_ptrs, stop when maxRemove
+// items are removed. However, if maxRemove is negative, remove all nullptr
+// instances.
+template<typename T>
+static unsigned int cleanupList(std::vector<std::unique_ptr<T>> &list, unsigned int maxRemove = 32) {
+	unsigned int removed = 0;
+	while(removed < maxRemove || maxRemove < 0) {
+		int index = -1;
+		for(int i = 0; i < list.size(); i++) {
+			if(list.at(i) == nullptr) {
+				index = i;
+				break;
+			}
+		}
+		if(index < 0)
+			break;
+		list.at(index) = std::move(list.at(list.size() - 1));
+		list.pop_back();
+		removed++;
+	}
+	return removed;
+}
+
+void Game::processInput() {
+	// Drain the goo bar
+	if(player.getGooBarProgress() == 1.0f && getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
+		player.setGooBarValue(0.0f);
+		player.gooBombCount++;
+		hud.gooBombScale = 1.5f;
+	}
+
+	// Place a goo bomb
+	if(getKeyInputState(GLFW_KEY_C) == JUST_PRESSED) {
+		bool canPlaceBomb = player.gooBombCount > 0;
+		for(const auto &enemy : enemies) {
+			if(!canPlaceBomb)
+				break;
+			if(enemy->x == player.x && enemy->y == player.y)
+				canPlaceBomb = false;
+		}
+		if(canPlaceBomb) {
+			hud.gooBombScale = 1.5f;
+			enemies.push_back(std::make_unique<Bomb>(player.x, player.y));
+			player.gooBombCount--;
+		}
+	}
+}
+
+void Game::updatePlayer(float dt) {
+	player.update(dt);
+	if(player.translationAnimationActive || player.isDead())
+		return;
+
+	// Move the player
+	int prevx = player.x, prevy = player.y;
+	movePlayer();
+	int dirx = player.x - prevx,
+		diry = player.y - prevy;
+	bool canMove = true;
+
+	// Make sure we aren't running into any pushed tiles
+	for(int dx = -1; dx <= 1; dx++) {
+		for(int dy = -1; dy <= 1; dy++) {
+			std::pair<int, int> pos = { player.x + dx, player.y + dy };
+			if(!level.getPushedTiles().count(pos))
+				continue;	
+			const PushedTile &pushedTile = level.getPushedTiles().at(pos);
+			if(pushedTile.destinationX == player.x && pushedTile.destinationY == player.y)
+				canMove = false;
+		}
+	}
+	
+	// Move enemies
+	if(canMove) {
+		for(auto &enemy : enemies) {
+			if(enemy == nullptr)
+				continue;
+			if(enemy->attackAnimationActive) {
+				canMove = false;
+				continue;
+			}
+			if(enemy->x == player.x && enemy->y == player.y) {
+				enemy->setDir(dirx, diry);
+				enemy->moveEnemy(level);
+				if(enemy->x == player.x && enemy->y == player.y)
+					canMove = false;
+			}
+		}
+	}
+
+	if(!canMove) {
+		// Can't move, reset back to our previous position
+		player.x = prevx;
+		player.y = prevy;
+	}
+	else if(canMove && pushBlocks(prevx, prevy, player.x, player.y)) {
+		// If we can move and push blocks, update the player's position
+		player.activateTranslationAnimation(prevx, player.x, prevy, player.y);
+		level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
+	}
+}
+
+void Game::updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates) {
+	std::set<std::pair<int, int>> enemyPositions;
+	for(const auto &enemy : enemies)
+		enemyPositions.insert({ enemy->x, enemy->y });	
+
+	for(auto &enemy : enemies) {
+		if(enemy == nullptr)
+			continue;	
+
+		// Enemy got squished
+		if(enemy->isInsideTile(level) 
+			&& !level.isBlocked(enemy->x, enemy->y) 
+			&& !enemy->uncollide(level)
+		) {
+			enemy->health = 0;
+			enemy->canGiveGoo = true;
+			SNDSRC->playid("splat", glm::vec3(enemy->x, enemy->y, 0.0f));
+		}
+
+		enemy->interactWithEnemies(enemies);
+		enemy->interactWithPlayer(player);
+		enemy->interactWithLevel(level, levelUpdates);
+
+		if(enemy->isDead()) {
+			// Update the goo bar
+			player.setGooBarValue(player.getGooBarProgress() + enemy->getGooAmt());
+			if(player.getGooBarProgress() > 0.99f)
+				player.setGooBarValue(1.0f);
+			unsigned int gooCoinCount = enemy->getGooCoins();
+			if(gooCoinCount > 0) {
+				player.gooCoins += gooCoinCount;
+				hud.gooCoinScale = 1.5f;
+			}
+			enemy->squish(particles);
+			enemy.reset();
+			continue;
+		}	
+
+		enemy->update(dt);
+		if(!enemy->isInsideTile(level) 
+			&& !enemy->translationAnimationActive 
+			&& enemy->moveEnemyTimer.update(dt)
+		) {
+			int prevx = enemy->x;
+			int prevy = enemy->y;
+			// Try pushing a block
+			if(enemy->activatePushing(level)) {
+				enemy->x += enemy->getDirX();
+				enemy->y += enemy->getDirY();
+				if(pushBlocks(prevx, prevy, enemy->x, enemy->y))
+					enemy->activateTranslationAnimation(prevx, enemy->x, prevy, enemy->y);
+				else {
+					enemy->x = prevx;
+					enemy->y = prevy;
+				}
+				continue;
+			}
+			enemy->moveEnemy(level);
+			enemy->updateCurrentStep();
+			bool undoMove = enemy->isInsideTile(level)
+				|| enemyPositions.count({ enemy->x, enemy->y })
+				|| (enemy->x == player.x && enemy->y == player.y);
+			if(undoMove) {
+				enemy->translationAnimationActive = false;
+				enemy->x = prevx;
+				enemy->y = prevy;
+			}
+			else
+				enemyPositions.insert({ enemy->x, enemy->y });
+		}
+		enemy->updateDir(level, player);
+
+		if(!enemy->attackAnimationActive 
+			&& enemy->attackTimer.update(dt) 
+			&& enemy->canAttackPlayer(player)
+		)
+			enemy->attackPlayer(player);
+	}
+}
+
+void Game::updateParticles(float dt) {
+	for(auto &particle : particles) {
+		if(particle == nullptr)
+			continue;
+		if(particle->finished()) {
+			particle.reset();
+			continue;
+		}
+		particle->update(dt);
+	}
+}
+
+void Game::update(float dt) {
+	// Pause the game
+	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED) {
+		paused = !paused;
+		if(paused)
+			SNDSRC->pauseAll();
+		else
+			SNDSRC->unpauseAll();
+	}
+
+	// Update the position we are currently listening audio from
+	glm::vec3 playerListenPos = glm::vec3(player.getDisplayPos(), 0.0f);
+	audio::updateListener(playerListenPos, glm::vec3(0.0f, 0.0f, 0.0f));
+
+	if(paused)
+		return;
+
+	processInput();	
+
+	time += dt;
+
+	bool playerCurrentlyDead = player.isDead();
+	updatePlayer(dt);
+
+	std::set<std::pair<int ,int>> chunkUpdateList;
+	level.updatePushedTiles(dt, chunkUpdateList);
+
+	std::stack<LevelUpdate> levelUpdates;
+	updateEnemies(dt, levelUpdates);
+	level.applyLevelUpdates(levelUpdates, chunkUpdateList, particles);
+	updateParticles(dt);
+
+	for(const auto &chunkpos : chunkUpdateList)
+		chunksToUpdate.push(chunkpos);
+	if(!chunkUpdateList.empty())
+		level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
+
+	camera.follow(dt, player.getDisplayPos());
+
+	cleanupList(enemies);
+	cleanupList(particles);
+
+	// The player just died
+	if(!playerCurrentlyDead && player.isDead())
+		player.explode(particles);
+}

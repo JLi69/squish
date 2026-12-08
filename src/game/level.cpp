@@ -263,7 +263,7 @@ void Level::applyLevelUpdates(
 				}
 			}
 			break;
-		case LevelUpdateType::PUSH:
+		default:
 			break;
 		}
 		levelUpdates.pop();

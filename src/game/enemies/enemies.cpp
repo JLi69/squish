@@ -285,3 +285,16 @@ unsigned int Enemy::getGooCoins() const {
 bool Enemy::isDead() const {
 	return health <= 0;
 }
+
+void Enemy::tryPushing(int dirx, int diry) {
+	setDir(dirx, diry);
+	pushActionActive = true;
+}
+
+bool Enemy::activatePushing(const Level &level) {
+	if(!pushActionActive)
+		return false;
+	
+	pushActionActive = false;
+	return true;
+}

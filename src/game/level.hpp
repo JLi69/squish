@@ -19,7 +19,6 @@ struct PushedTile {
 
 enum LevelUpdateType {
 	DESTROY,
-	PUSH
 };
 
 struct LevelUpdate {
@@ -27,11 +26,6 @@ struct LevelUpdate {
 		struct {
 			int x, y;
 		} position;
-		// x, y - position of the tile being pushed
-		// dirx, diry - direction the tile is being pushed in
-		struct {
-			int x, y, dirx, diry;
-		} push;
 	};
 	LevelUpdateType updateType;
 	LevelUpdate(int px, int py, LevelUpdateType update);

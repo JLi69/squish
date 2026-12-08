@@ -5,6 +5,12 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <unordered_map>
 
+#ifdef DEBUG
+#define WINDOW_TITLE "Squish (DEBUG)"
+#else
+#define WINDOW_TITLE "Squish"
+#endif
+
 static std::unordered_map<KeyCode, InputState> inputStates; 
 
 bool isPressed(InputState state) {
@@ -60,7 +66,7 @@ GLFWwindow *initWindow() {
 		die("Failed to initialize GLFW!");
 
 	// Initialize the window
-	GLFWwindow *window = glfwCreateWindow(DEFAULT_WIDTH, DEFAULT_HEIGHT, "Squish", NULL, NULL);
+	GLFWwindow *window = glfwCreateWindow(DEFAULT_WIDTH, DEFAULT_HEIGHT, WINDOW_TITLE, NULL, NULL);
 	if(!window)
 		die("Failed to create window!");
 	glfwMakeContextCurrent(window);
