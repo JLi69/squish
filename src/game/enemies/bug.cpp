@@ -4,7 +4,7 @@
 const float BUG_DIG_TIME = 0.8f;
 
 Bug::Bug(int px, int py) {
-	initEnemy(px, py, "bug", 0.9f);
+	initEnemy(px, py, "bug", enemies::DEFAULT_ENEMY_SCALE);
 
 	sprite.shadowScale = glm::vec2(1.0f, 0.25f);
 	sprite.shadowOffset = glm::vec2(-0.05f, -0.14f);

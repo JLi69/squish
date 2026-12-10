@@ -2,7 +2,7 @@
 #include "random_utils.hpp"
 
 Slime::Slime(int px, int py) {
-	initEnemy(px, py, "slime", 0.9f);
+	initEnemy(px, py, "slime", enemies::DEFAULT_ENEMY_SCALE);
 	
 	sprite.shadowScale = glm::vec2(1.3f, 0.65f);
 	sprite.shadowOffset = glm::vec2(0.0f, -0.02f);	

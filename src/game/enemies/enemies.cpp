@@ -6,7 +6,7 @@ void Enemy::initEnemy(int px, int py, const std::string &texId, float scale) {
 	x = px;
 	y = py;
 
-	defaultOffset = enemies::DEFAULT_ENEMY_OFFSET;
+	defaultOffset = enemies::DEFAULT_ENEMY_OFFSET * scale / enemies::DEFAULT_ENEMY_SCALE;
 	defaultScale = scale;
 
 	sprite = Sprite(texId, glm::vec2(0.0f, 0.0f));

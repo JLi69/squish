@@ -51,6 +51,12 @@
 	"flip" = "true";
 }
 
+"skeleton_warrior" {
+	"target" = "texture2d";
+	"path" = "assets/textures/enemies/skeleton_warrior.png";
+	"flip" = "true";
+}
+
 "particle" {
 	"target" = "texture2d";
 	"path" = "assets/textures/particle.png";

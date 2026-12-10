@@ -11,6 +11,7 @@
 
 namespace enemies {
 	const glm::vec2 DEFAULT_ENEMY_OFFSET = glm::vec2(0.0f, 0.3f);
+	const float DEFAULT_ENEMY_SCALE = 0.9f;
 	
 	const int DIRECTION_X[] = { -1, 1,  0, 0 };
 	const int DIRECTION_Y[] = {  0, 0, -1, 1 };
@@ -113,6 +114,11 @@ class Eyeball : public Enemy {
 public:
 	Eyeball(int px, int py);
 	void updateDir(const Level &level, const Player &player) override;
+};
+
+class SkeletonWarrior : public Enemy {
+public:
+	SkeletonWarrior(int px, int py);
 };
 
 typedef std::function<std::unique_ptr<Enemy>(int, int)> EnemySpawner;
