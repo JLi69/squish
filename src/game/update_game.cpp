@@ -27,6 +27,9 @@ static unsigned int cleanupList(std::vector<std::unique_ptr<T>> &list, unsigned 
 }
 
 void Game::processInput() {
+	if(player.isDead())
+		return;
+
 	// Drain the goo bar
 	if(player.getGooBarProgress() == 1.0f && getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
 		player.setGooBarValue(0.0f);
