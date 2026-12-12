@@ -43,6 +43,8 @@ protected:
 	unsigned int minGooCoin = 1, maxGooCoin = 3;
 	unsigned int currentStep = 0;
 
+	float damageTimer = 0.0f;
+
 	void initEnemy(int px, int py, const std::string &texId, float scale);
 	void tryPushing(int dirx, int diry);
 public:
@@ -73,8 +75,11 @@ public:
 
 	virtual bool canAttackPlayer(const Player &player);
 	virtual void attackPlayer(Player &player);
+	void applyDamage(int amt);
 
 	glm::vec2 getDisplayPos() const override;
+	virtual Color getColor() const;
+	virtual Color getMultColor() const;
 
 	float getGooAmt() const;
 	// Randomly generate the number of goo coins the player receives

@@ -13,4 +13,6 @@ public:
 	void interactWithEnemies(EnemyList &enemies) override;
 	void interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelUpdates) override;
 	void updateDir(const Level &level, const Player &player) override;
+	bool canAttackPlayer(const Player &player) override;
+	Color getColor() const override;
 };

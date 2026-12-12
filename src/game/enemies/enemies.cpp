@@ -1,6 +1,9 @@
 #include "enemies.hpp"
 #include "random_utils.hpp"
+#include "audio.hpp"
 #include <cmath>
+
+const float ENEMY_DAMAGE_FLASH_TIME = 0.5f;
 
 void Enemy::initEnemy(int px, int py, const std::string &texId, float scale) {
 	x = px;
@@ -88,6 +91,10 @@ void Enemy::update(float dt) {
 		squishyAnimation.time = 0.0f;
 	sprite.scale.y = squishyAnimation.value();
 	sprite.offset.y = defaultOffset.y + (sprite.scale.y - defaultScale) / 2.0f;
+
+	damageTimer = std::max(damageTimer - dt, 0.0f);
+	sprite.color = getColor();
+	sprite.multColor = getMultColor();
 }
 
 void Enemy::moveEnemy(Level &level) {
@@ -221,6 +228,7 @@ void Enemy::squish(ParticleList &particles) const {
 	glm::vec2 center = glm::vec2(float(x), float(y)) + sprite.offset;
 	float floory = float(y) + sprite.shadowOffset.y - 0.06f;
 	addBloodParticles(particles, count, center, bloodColor, floory);
+	SNDSRC->playid("splat", glm::vec3(x, y, 0.0f));
 }
 
 bool Enemy::canAttackPlayer(const Player &player) {
@@ -297,4 +305,22 @@ bool Enemy::activatePushing(const Level &level) {
 	
 	pushActionActive = false;
 	return true;
+}
+
+void Enemy::applyDamage(int amt) {
+	health = std::max(health - amt, 0);
+	damageTimer = ENEMY_DAMAGE_FLASH_TIME;
+	attackTimer.currentTime = attackTimer.interval;
+	if(!isDead())
+		SNDSRC->playid("splat", glm::vec3(x, y, 0.0f), 0.3f);
+}
+
+Color Enemy::getColor() const {
+	float t = damageTimer / ENEMY_DAMAGE_FLASH_TIME;
+	return colors::RED * t + colors::BLACK * (1.0f - t);
+}
+
+Color Enemy::getMultColor() const {
+	float t = damageTimer / ENEMY_DAMAGE_FLASH_TIME;
+	return Color(1.0f, 0.4f, 0.4f, 1.0f) * t + colors::WHITE * (1.0f - t);
 }

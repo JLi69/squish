@@ -20,4 +20,5 @@ SkeletonWarrior::SkeletonWarrior(int px, int py) {
 	bloodColor = colors::WHITE;
 
 	damage = 2;
+	health = 2;
 }

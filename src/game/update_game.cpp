@@ -125,9 +125,15 @@ void Game::updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates) {
 			&& !level.isBlocked(enemy->x, enemy->y) 
 			&& !enemy->uncollide(level)
 		) {
-			enemy->health = 0;
-			enemy->canGiveGoo = true;
-			SNDSRC->playid("splat", glm::vec3(enemy->x, enemy->y, 0.0f));
+			enemy->applyDamage(1);
+			if(enemy->isDead())
+				enemy->canGiveGoo = true;
+			else {
+				// Break the block if we were not able to kill the enemy
+				SNDSRC->playid("dig", glm::vec3(enemy->x, enemy->y, 0.0f));
+				levelUpdates.push(LevelUpdate(enemy->x, enemy->y, LevelUpdateType::DESTROY));
+				continue;
+			}
 		}
 
 		enemy->interactWithEnemies(enemies);

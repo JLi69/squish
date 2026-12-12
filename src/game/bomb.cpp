@@ -20,7 +20,7 @@ Bomb::Bomb(int px, int py) {
 	bloodColor = colors::SLIME_GREEN;
 
 	gooAmt = 0.0f;
-	damage = 0;
+	damage = 4;
 	setDir(0, 0);
 	minGooCoin = 0;
 	maxGooCoin = 0;
@@ -33,13 +33,6 @@ void Bomb::update(float dt) {
 	// Explode
 	if(explosionTimer.update(dt))
 		health = 0;
-
-	if(explosionTimer.currentTime < 1.5f) {
-		float time = 1.5f - explosionTimer.currentTime;
-		float sine = sinf(4.0f * powf(powf(3.0 * M_PI / 2.0, 1.0 / POWER) + time, POWER));
-		float sample_point = (sine + 1.0) / 2.0;
-		sprite.color = (1.0f - sample_point) * colors::BLACK + sample_point * colors::SLIME_GREEN * 0.5f;
-	}
 }
 
 void Bomb::interactWithPlayer(Player &player) {
@@ -51,7 +44,7 @@ void Bomb::interactWithPlayer(Player &player) {
 		disty = abs(player.y - y);
 	if(distx > 1 || disty > 1)
 		return;
-	player.damage(4);
+	player.damage(damage);
 }
 
 void Bomb::interactWithEnemies(EnemyList &enemies) {
@@ -66,7 +59,7 @@ void Bomb::interactWithEnemies(EnemyList &enemies) {
 			disty = abs(enemy->y - y);
 		if(distx > 1 || disty > 1)
 			continue;
-		enemy->health -= 4;
+		enemy->applyDamage(damage);
 	}
 }
 
@@ -88,4 +81,18 @@ void Bomb::interactWithLevel(const Level &level, std::stack<LevelUpdate> &levelU
 
 void Bomb::updateDir(const Level &level, const Player &player) {
 	setDir(0, 0);
+}
+
+bool Bomb::canAttackPlayer(const Player &player) {
+	return false;
+}
+
+Color Bomb::getColor() const {
+	if(explosionTimer.currentTime < 1.5f) {
+		float time = 1.5f - explosionTimer.currentTime;
+		float sine = sinf(4.0f * powf(powf(3.0 * M_PI / 2.0, 1.0 / POWER) + time, POWER));
+		float sample_point = (sine + 1.0) / 2.0;
+		return (1.0f - sample_point) * colors::BLACK + sample_point * colors::SLIME_GREEN * 0.5f;
+	}
+	return Enemy::getColor();
 }
