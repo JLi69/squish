@@ -100,6 +100,16 @@ void Enemy::update(float dt) {
 void Enemy::moveEnemy(Level &level) {
 	if(!level.getWallTile(x + dirx, y + diry).isEmpty() || level.isBlocked(x + dirx, y + diry))
 		return;
+	for(int dx = -1; dx <= 1; dx++) {
+		for(int dy = -1; dy <= 1; dy++) {
+			std::pair<int, int> pos = { x + dirx + dx, y + diry + dy };
+			if(!level.getPushedTiles().count(pos))
+				continue;
+			const PushedTile &pushed = level.getPushedTiles().at(pos);
+			if(pushed.destinationX == x + dirx && pushed.destinationY == y + diry)
+				return;
+		}
+	}
 	glm::vec2 displayPos = getDisplayPos();
 	x += dirx;
 	y += diry;
