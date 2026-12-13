@@ -48,6 +48,13 @@ bool displaySprite(
 	const Level &level, 
 	const glm::mat4 &windowCamMat
 );
+// Displays a sprite with no shading or shadow
+bool displayFlatSprite(
+	const Sprite &sprite,
+	glm::vec2 pos, 
+	const Level &level, 
+	const glm::mat4 &windowCamMat
+);
 // Displays a particle
 bool displayParticle(
 	const Particle &particle,

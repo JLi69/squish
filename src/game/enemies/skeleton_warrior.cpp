@@ -1,6 +1,7 @@
 #include "enemies.hpp"
 
 SkeletonWarrior::SkeletonWarrior(int px, int py) {
+	maxHealth = 2;
 	initEnemy(px, py, "skeleton_warrior", 1.2f);
 
 	sprite.shadowScale = glm::vec2(1.0f, 0.4f);
@@ -20,5 +21,4 @@ SkeletonWarrior::SkeletonWarrior(int px, int py) {
 	bloodColor = colors::WHITE;
 
 	damage = 2;
-	health = 2;
 }

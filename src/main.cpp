@@ -54,11 +54,13 @@ void display(Game &game, int w, int h) {
 	const Player &player = game.getPlayer();
 	setupShaderCam("shadow_shader", w, h, DEFAULT_ZOOM, camMat);
 	setupShaderCam("sprite_shader", w, h, DEFAULT_ZOOM, camMat);
+	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);
 	if(!player.isDead()) {	
 		glm::vec2 playerPos = player.getDisplayPos();
 		displaySprite(player.sprite, playerPos, game.getLevel(), windowCamMat);
 	}
 
+	SHADERS->getShader("sprite_shader").use();
 	SHADERS->getShader("sprite_shader").uniformVec4("multColor", colors::WHITE);
 	SHADERS->getShader("sprite_shader").uniformVec4("color", colors::BLACK);
 	unsigned int spriteCount = 0;
@@ -66,11 +68,31 @@ void display(Game &game, int w, int h) {
 		if(enemy == nullptr)
 			continue;
 		glm::vec2 displayPos = enemy->getDisplayPos();
-		if(displaySprite(enemy->sprite, displayPos, game.getLevel(), windowCamMat))
+		if(displaySprite(enemy->sprite, displayPos, game.getLevel(), windowCamMat)) {
 			spriteCount++;
+			// Display health bar above the enemy
+			if(enemy->health < enemy->maxHealth && enemy->health > 0) {
+				for(int i = 0; i < enemy->maxHealth; i++) {
+					const float HEART_SCALE = 0.3f;
+					
+					Sprite heart = Sprite("heart", glm::vec2(0.0f));
+					if(i >= enemy->health)
+						heart.spriteTexId = "heart_empty";
+					
+					// Set the position and scale of the heart icon
+					float x = -HEART_SCALE * float(enemy->maxHealth) / 2.0f 
+						+ HEART_SCALE * i + HEART_SCALE / 2.0f;
+					heart.offset = glm::vec2(x, enemy->sprite.scale.y * 1.5f + 0.05f);
+					heart.scale = glm::vec2(HEART_SCALE);
+					
+					glm::vec2 displayPos = enemy->getDisplayPos();
+					displayPos.y -= enemy->sprite.scale.y / 2.0f;
+					displayFlatSprite(heart, displayPos, game.getLevel(), windowCamMat);
+				}
+			}
+		}
 	}
 
-	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);
 	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(1.0f));
 	unsigned int particleCount = 0;
 	for(const auto &particle : game.getParticles()) {

@@ -174,6 +174,43 @@ bool displaySprite(
 	return true;
 }
 
+bool displayFlatSprite(
+	const Sprite &sprite,
+	glm::vec2 pos, 
+	const Level &level, 
+	const glm::mat4 &windowCamMat
+) {
+	VAOS->bind("quad");
+	ShaderProgram &spriteShader = SHADERS->getShader("flat_sprite_shader");
+
+	float displayy = pos.y + sprite.offset.y;
+	float z = getZFromY(pos.y, float(level.getTopY()), float(level.getBottomY()));
+	glm::vec3 displayPos = glm::vec3(pos.x + sprite.offset.x, displayy, z);
+	glm::mat4 transform = glm::mat4(1.0f);
+	transform = glm::translate(transform, displayPos);
+	transform = glm::scale(transform, glm::vec3(sprite.scale, 1.0f));
+	transform = glm::rotate(transform, glm::radians(sprite.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+
+	glm::vec2 botLeft = transform * glm::vec4(-1.0f, -1.0f, 0.0f, 1.0f),
+		topRight = transform * glm::vec4(1.0f, 1.0f, 0.0f, 1.0f);
+	BoundingRectangle boundingRect(botLeft, topRight);
+	if(!boundingRect.insideCameraView(windowCamMat))
+		return false;
+
+	// Display the sprite
+	spriteShader.use();
+	spriteShader.uniformBool("flipVert", sprite.flip);	
+	spriteShader.uniformMat4x4("transform", transform);
+	spriteShader.uniformVec4("color", sprite.multColor);
+	spriteShader.uniformVec2("colorScale", glm::vec2(0.0f));
+	spriteShader.uniformVec2("colorOffset", glm::vec2(0.0f));
+	spriteShader.uniformBool("useColorTexture", false);
+	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
+	TEXTURES->bindTexture(sprite.spriteTexId, GL_TEXTURE0);
+	VAOS->draw();
+
+	return true;
+}
 
 bool displayParticle(const Particle &particle, const Level &level, const glm::mat4 &windowCamMat) {
 	VAOS->bind("quad");
