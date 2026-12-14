@@ -44,3 +44,17 @@
 	"tex_coords" = "7.0, 0.0";
 	"tags" = "can_push";
 }
+
+"free_item" {
+	"id" = "8";
+	"tex_coords" = "8.0, 1.0";
+	"side_tex_coords" = "8.0, 0.0";
+	"tags" = "can_push";
+}
+
+"item" {
+	"id" = "9";
+	"tex_coords" = "9.0, 1.0";
+	"side_tex_coords" = "9.0, 0.0";
+	"tags" = "can_push";
+}

@@ -228,10 +228,12 @@ int main(int argc, char *argv[]) {
 	alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
 
 	bool useTestLevel = false;
+#ifdef DEBUG
 	for(int i = 1; i < argc; i++) {
 		if(strcmp(argv[i], "--test") == 0)
 			useTestLevel = true;
 	}
+#endif
 
 	// Initialize the window
 	GLFWwindow *window = initWindow();

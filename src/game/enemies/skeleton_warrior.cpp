@@ -13,8 +13,8 @@ SkeletonWarrior::SkeletonWarrior(int px, int py) {
 
 	canPushEnemy = false;
 
-	minGooCoin = 8;
-	maxGooCoin = 10;
+	minGooCoin = 6;
+	maxGooCoin = 8;
 
 	gooAmt = 0.0f;
 

@@ -43,6 +43,9 @@ GeneratedLevel genTestLevel() {
 	testLevel.setWallTile(-2, -2, "crate");
 	testLevel.setWallTile(-1, 0, "crate");
 
+	testLevel.setWallTile(2, 0, "free_item");
+	testLevel.setWallTile(2, 2, "item");
+
 	genLevel.spawnEnemy(std::make_unique<SkeletonWarrior>(-3, 0));
 	genLevel.level = testLevel;
 
