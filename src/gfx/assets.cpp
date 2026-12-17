@@ -211,6 +211,15 @@ namespace assets {
 				fontmetadata.fontsize,
 				0
 			);
+			if(!font) {
+				fprintf(
+					stderr, 
+					"Failed to load font: %s, from file %s.\n",
+					fontmetadata.name.c_str(),
+					fontmetadata.path.c_str()
+				);
+				continue;
+			}
 			fonts.insert({ fontmetadata.name, font });
 		}
 		nk_glfw3_font_stash_end(glfw);
@@ -224,8 +233,10 @@ namespace assets {
 
 	void FontManager::pushFont(nk_context *ctx, const std::string &fontname)
 	{
-		if(!fonts.count(fontname))
+		if(!fonts.count(fontname)) {
+			fprintf(stderr, "ERROR: Could not find font: %s", fontname.c_str());
 			return;
+		}
 
 		nk_style_push_font(ctx, &fonts.at(fontname)->handle);
 	}

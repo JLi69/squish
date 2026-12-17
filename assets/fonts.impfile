@@ -1,0 +1,11 @@
+# This is a list of fonts used and fonts of different sizes
+
+"regular_32pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "32";
+}
+
+"title_font" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";
+	"fontsz" = "96";
+}

@@ -10,6 +10,10 @@
 #include "display.hpp"
 #include "game.hpp"
 #include "audio.hpp"
+#include "gui.hpp"
+
+#define MAX_VERTEX_BUFFER 512 * 1024
+#define MAX_ELEMENT_BUFFER 128 * 1024
 
 void display(Game &game, int w, int h) {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -214,6 +218,11 @@ void display(Game &game, int w, int h) {
 	}
 }
 
+void displayGui(Game &game, nk_context *ctx, int w, int h) {
+	if(game.getPaused())
+		gui::displayPauseMenu(ctx, w, h);
+}
+
 void initShaderUniforms() {
 	ShaderProgram &flatSpriteShader = SHADERS->getShader("flat_sprite_shader");
 	flatSpriteShader.use();
@@ -236,7 +245,7 @@ int main(int argc, char *argv[]) {
 #endif
 
 	// Initialize the window
-	GLFWwindow *window = initWindow();
+	GLFWwindow *window = initWindow();	
 
 	Tile::initTiles("assets/tiles.impfile");
 	VAOS->genSimple();
@@ -246,6 +255,11 @@ int main(int argc, char *argv[]) {
 	// Setup textures
 	TEXTURES->importFromFile("assets/textures.impfile");
 	SFX->importFromFile("assets/sfx.impfile");
+	// Initialize Nuklear
+	nk_glfw glfw = { 0 };
+	nk_context *ctx;
+	ctx = nk_glfw3_init(&glfw, window, NK_GLFW3_INSTALL_CALLBACKS);
+	FONTS->importFromFile(&glfw, "assets/fonts.impfile");
 
 	Game game = Game();
 	if(useTestLevel) {
@@ -271,7 +285,12 @@ int main(int argc, char *argv[]) {
 		game.updateChunkVaos();
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
+		nk_glfw3_new_frame(&glfw);
 		display(game, w, h);
+		displayGui(game, ctx, w, h);
+		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_BLEND);
 
 		SNDSRC->cleanupSources();
 
