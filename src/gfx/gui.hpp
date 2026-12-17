@@ -9,7 +9,22 @@
 #define NK_INCLUDE_DEFAULT_FONT
 #define NK_KEYSTATE_BASED_INPUT
 #include <nuklear/nuklear.h>
+#include <string>
 
 namespace gui {
+	enum UiZoom {
+		VERY_SMALL,
+		SMALL,
+		NORMAL,
+		LARGE,
+	};
+
+	const nk_style_item TRANSPARENT = nk_style_item_color(nk_rgba(0, 0, 0, 0));
+
 	void displayPauseMenu(nk_context *ctx, int w, int h);
+	UiZoom getUiZoom(int w, int h);
+	float getUiZoomValue(int w, int h);
+
+	bool loadTranslation(const char *path);
+	std::string getText(const std::string &key);
 }

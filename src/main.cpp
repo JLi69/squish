@@ -107,13 +107,7 @@ void display(Game &game, int w, int h) {
 	}
 
 	// Display HUD
-	float zoom = 1.0f;
-	if(w < float(DEFAULT_WIDTH) * 0.5f && h < float(DEFAULT_HEIGHT) * 0.5f)
-		zoom = 0.4f;
-	else if(w < float(DEFAULT_WIDTH) * 0.75f && h < float(DEFAULT_HEIGHT) * 0.75f)
-		zoom = 0.75f;
-	else if(w > float(DEFAULT_WIDTH) * 1.25f && h > float(DEFAULT_HEIGHT) * 1.25f)
-		zoom = 1.4f;
+	float zoom = gui::getUiZoomValue(w, h);
 	glm::vec4 topLeft = glm::vec4(
 		-float(w) / 2.0f * 1.0f / zoom + 32.0f,
 		float(h) / 2.0f * 1.0f / zoom - 32.0f,
@@ -260,6 +254,10 @@ int main(int argc, char *argv[]) {
 	nk_context *ctx;
 	ctx = nk_glfw3_init(&glfw, window, NK_GLFW3_INSTALL_CALLBACKS);
 	FONTS->importFromFile(&glfw, "assets/fonts.impfile");
+	// TODO: add the ability to change the current language of the game
+	// rather than hardcoding the language file path
+	if(!gui::loadTranslation("assets/translations/en.impfile"))
+		fprintf(stderr, "ERROR: Failed to load translation file.\n");
 
 	Game game = Game();
 	if(useTestLevel) {

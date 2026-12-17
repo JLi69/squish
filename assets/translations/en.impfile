@@ -1,0 +1,4 @@
+"pause_screen" {
+	"pause_title" = "PAUSED";
+	"unpause_text" = "Press ESC to unpause.";
+}
