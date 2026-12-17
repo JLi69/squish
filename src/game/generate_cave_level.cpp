@@ -90,7 +90,7 @@ static void spawnEnemy(GeneratedLevel &genLevel, int x, int y, unsigned int rand
 
 static void createExitRoom(Level &level, Room exitRoom) {
 	createDungeonRoom(level, exitRoom, "brick", "stone_floor");
-	level.setFloorTile(exitRoom.x, exitRoom.y, "teleporter");
+	level.setFloorTile(exitRoom.x, exitRoom.y, "inactive_teleporter");
 	level.setWallTile(exitRoom.x - 2, exitRoom.y - 2, "purple_energy_block");
 	level.setWallTile(exitRoom.x + 2, exitRoom.y - 2, "purple_energy_block");
 	level.setWallTile(exitRoom.x - 2, exitRoom.y + 2, "purple_energy_block");
