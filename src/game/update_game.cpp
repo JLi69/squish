@@ -212,11 +212,14 @@ void Game::updateParticles(float dt) {
 void Game::update(float dt) {
 	// Pause the game
 	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED) {
-		paused = !paused;
-		if(paused)
-			SNDSRC->pauseAll();
-		else
-			SNDSRC->unpauseAll();
+		// Do not pause the game if the player is dead
+		if(paused || !player.isDead()) {
+			paused = !paused;
+			if(paused)
+				SNDSRC->pauseAll();
+			else
+				SNDSRC->unpauseAll();
+		}
 	}
 
 	// Update the position we are currently listening audio from

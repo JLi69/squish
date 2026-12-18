@@ -45,17 +45,21 @@ namespace gui {
 		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
 
-		if(nk_begin(ctx, "pause", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
-			ctx->style.text.color = nk_rgb(255, 255, 255);
-
+		float offset = 6.0f * getUiZoomValue(w, h);
+		if(nk_begin(ctx, "pause_shadow", nk_rect(offset, offset, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(180, 180, 180);
 			setTitleFont(ctx, zoom);
             nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
 			nk_label(ctx, getText("pause_title").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
 
-			setRegularFont(ctx, zoom);
-			nk_layout_row_static(ctx, float(h) * 0.25f, float(w), 1);
-			nk_label(ctx, getText("unpause_text").c_str(), NK_TEXT_ALIGN_TOP | NK_TEXT_ALIGN_CENTERED);
+		if(nk_begin(ctx, "pause", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setTitleFont(ctx, zoom);
+            nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
+			nk_label(ctx, getText("pause_title").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
 		}
 		nk_end(ctx);

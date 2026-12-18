@@ -213,14 +213,21 @@ void display(Game &game, int w, int h) {
 }
 
 void displayGui(Game &game, nk_context *ctx, int w, int h, float dt) {
-	static float player_death_time = 0.0f;
+	static float playerDeathTime = 0.0f;
+	const float GAME_OVER_DELAY = 1.0f;
+
 	if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h);
-	else if(player_death_time > 1.0f)
+	else if(playerDeathTime > GAME_OVER_DELAY)
 		gui::displayGameOver(ctx, w, h);
 
-	if(game.getPlayer().isDead())
-		player_death_time += dt;
+	if(game.getPlayer().isDead()) {
+		if(playerDeathTime + dt > GAME_OVER_DELAY && playerDeathTime <= GAME_OVER_DELAY) {
+			glm::vec3 pos = glm::vec3(game.getPlayer().getDisplayPos(), 0.0f);
+			SNDSRC->playid("splat", pos, 5.0f);
+		}
+		playerDeathTime += dt;
+	}
 }
 
 void initShaderUniforms() {
