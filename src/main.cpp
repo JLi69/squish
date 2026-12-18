@@ -212,9 +212,15 @@ void display(Game &game, int w, int h) {
 	}
 }
 
-void displayGui(Game &game, nk_context *ctx, int w, int h) {
+void displayGui(Game &game, nk_context *ctx, int w, int h, float dt) {
+	static float player_death_time = 0.0f;
 	if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h);
+	else if(player_death_time > 1.0f)
+		gui::displayGameOver(ctx, w, h);
+
+	if(game.getPlayer().isDead())
+		player_death_time += dt;
 }
 
 void initShaderUniforms() {
@@ -285,7 +291,7 @@ int main(int argc, char *argv[]) {
 		glfwGetWindowSize(window, &w, &h);
 		nk_glfw3_new_frame(&glfw);
 		display(game, w, h);
-		displayGui(game, ctx, w, h);
+		displayGui(game, ctx, w, h, dt);
 		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);

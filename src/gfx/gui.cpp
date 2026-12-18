@@ -6,21 +6,85 @@
 static std::unordered_map<std::string, std::string> translations;
 
 namespace gui {
+	void setTitleFont(nk_context *ctx, UiZoom zoom) {
+		switch(zoom) {
+		case VERY_SMALL:
+			FONTS->pushFont(ctx, "title_font_48pt");
+			break;
+		case SMALL:
+			FONTS->pushFont(ctx, "title_font_96pt");
+			break;
+		case NORMAL:
+			FONTS->pushFont(ctx, "title_font_128pt");
+			break;
+		case LARGE:
+			FONTS->pushFont(ctx, "title_font_180pt");
+			break;
+		}
+	}
+
+	void setRegularFont(nk_context *ctx, UiZoom zoom) {
+		switch(zoom) {
+		case VERY_SMALL:
+			FONTS->pushFont(ctx, "regular_14pt");
+			break;
+		case SMALL:
+			FONTS->pushFont(ctx, "regular_24pt");
+			break;
+		case NORMAL:
+			FONTS->pushFont(ctx, "regular_32pt");
+			break;
+		case LARGE:
+			FONTS->pushFont(ctx, "regular_48pt");
+			break;
+		}
+	}
+
 	void displayPauseMenu(nk_context *ctx, int w, int h) {
 		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+
 		if(nk_begin(ctx, "pause", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
 			ctx->style.text.color = nk_rgb(255, 255, 255);
-			FONTS->pushFont(ctx, "title_font");
+
+			setTitleFont(ctx, zoom);
             nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
 			nk_label(ctx, getText("pause_title").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
 
-			FONTS->pushFont(ctx, "regular_32pt");
+			setRegularFont(ctx, zoom);
 			nk_layout_row_static(ctx, float(h) * 0.25f, float(w), 1);
 			nk_label(ctx, getText("unpause_text").c_str(), NK_TEXT_ALIGN_TOP | NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
 		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
+	void displayGameOver(nk_context *ctx, int w, int h) {
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+
+		float offset = 6.0f * getUiZoomValue(w, h);
+		if(nk_begin(ctx, "game_over_shadow", nk_rect(offset, offset, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(96, 200, 12);
+			setTitleFont(ctx, zoom);
+            nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
+			nk_label(ctx, getText("game_over").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+
+		if(nk_begin(ctx, "game_over", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(128, 255, 16);
+			setTitleFont(ctx, zoom);
+            nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
+			nk_label(ctx, getText("game_over").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}	
+
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 	}

@@ -18,3 +18,9 @@
 	"path" = "assets/sfx/dig.wav";
 	"rolloff" = "0.7";
 }
+
+"death" {
+	"path" = "assets/sfx/death.wav";
+	"pitch" = "2.0";
+	"gain" = "2.0";
+}

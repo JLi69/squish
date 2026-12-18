@@ -2,3 +2,7 @@
 	"pause_title" = "PAUSED";
 	"unpause_text" = "Press ESC to unpause.";
 }
+
+"game_over" {
+	"game_over" = "SLIMED";
+}

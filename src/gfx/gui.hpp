@@ -21,9 +21,13 @@ namespace gui {
 
 	const nk_style_item TRANSPARENT = nk_style_item_color(nk_rgba(0, 0, 0, 0));
 
-	void displayPauseMenu(nk_context *ctx, int w, int h);
+	void setTitleFont(nk_context *ctx, UiZoom zoom);
+	void setRegularFont(nk_context *ctx, UiZoom zoom);
 	UiZoom getUiZoom(int w, int h);
 	float getUiZoomValue(int w, int h);
+
+	void displayPauseMenu(nk_context *ctx, int w, int h);
+	void displayGameOver(nk_context *ctx, int w, int h);
 
 	bool loadTranslation(const char *path);
 	std::string getText(const std::string &key);

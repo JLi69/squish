@@ -1,11 +1,43 @@
 # This is a list of fonts used and fonts of different sizes
 
+# Regular text fonts
+"regular_14pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "14";
+}
+
+"regular_24pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "24";
+}
+
 "regular_32pt" {
 	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
 	"fontsz" = "32";
 }
 
-"title_font" {
+"regular_48pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "48";
+}
+
+# Title text fonts
+"title_font_48pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";
+	"fontsz" = "48";
+}
+
+"title_font_96pt" {
 	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";
 	"fontsz" = "96";
+}
+
+"title_font_128pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";
+	"fontsz" = "128";
+}
+
+"title_font_180pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";
+	"fontsz" = "180";
 }

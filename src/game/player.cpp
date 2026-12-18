@@ -63,6 +63,7 @@ void Player::explode(ParticleList &particles) {
 	glm::vec2 center = glm::vec2(float(x), float(y)) + sprite.offset;
 	float floory = float(y) + sprite.shadowOffset.y - 0.06f;
 	addBloodParticles(particles, 24, center, colors::SLIME_GREEN, floory);
+	SNDSRC->playid("death");
 	SNDSRC->playid("splat");
 }
 
