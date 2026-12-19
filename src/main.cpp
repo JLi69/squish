@@ -203,18 +203,17 @@ void display(Game &game, int w, int h) {
 		);
 		displayUint(digitTransform, colors::WHITE, int(game.hud.gooCoinDisplayNum));
 	}
-
-	// Display pause screen	
-	if(game.getPaused()) {
-		setupShaderForUi("flat_color_shader", w, h, 1.0f);
-		Transform transform = Transform(glm::vec2(0.0f), glm::vec2(w, h));
-		displayColorRect(transform, Color(0.2f, 0.2f, 0.2f, 0.7f));
-	}
 }
 
-void displayGui(Game &game, nk_context *ctx, int w, int h, float dt) {
+void displayGui(Game &game, nk_context *ctx, int w, int h) {
+	static float currentTime = 0.0f;
 	static float playerDeathTime = 0.0f;
 	const float GAME_OVER_DELAY = 1.0f;
+	float dt = game.getTime() - currentTime;
+	currentTime = game.getTime();
+
+	if(!game.getPlayer().isDead())
+		gui::displayInteractText(ctx, w, h, game.getInteractText());
 
 	if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h);
@@ -298,7 +297,7 @@ int main(int argc, char *argv[]) {
 		glfwGetWindowSize(window, &w, &h);
 		nk_glfw3_new_frame(&glfw);
 		display(game, w, h);
-		displayGui(game, ctx, w, h, dt);
+		displayGui(game, ctx, w, h);
 		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);

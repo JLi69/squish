@@ -54,7 +54,10 @@ namespace gui {
 			FONTS->popFont(ctx);
 		}
 		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
 
+		const nk_style_item background = nk_style_item_color(nk_rgba(50, 50, 50, 180));
+		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
 		if(nk_begin(ctx, "pause", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
 			ctx->style.text.color = nk_rgb(255, 255, 255);
 			setTitleFont(ctx, zoom);
@@ -89,6 +92,41 @@ namespace gui {
 			FONTS->popFont(ctx);
 		}	
 
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
+	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text) {
+		if(text.empty())
+			return;
+
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+
+		// Position this above the goo bar, so calculate the goo bar's position
+		// TODO: this should probably be abstracted away so that any changes in
+		// the goo bar's size and position don't have to also be changed here
+		// but this is for experimentation at the moment.
+		float zoomVal = getUiZoomValue(w, h);
+		float gooBarWidth = float(w) * 0.6f;
+		float gooBarHeight = gooBarWidth * 0.03f;
+		glm::vec2 size = glm::vec2(gooBarWidth, gooBarHeight) / zoomVal;
+		glm::vec4 offset = glm::vec4(
+			0.0f, 
+			gooBarHeight / 2.0f, 
+			0.0f, 
+			0.0f
+		) + glm::vec4(0.0f, 20.0f, 0.0f, 0.0f) * zoomVal;
+		
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		if(nk_begin(ctx, "interact", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setRegularFont(ctx, zoom);
+			float height = h - offset.y - (gooBarHeight / 2.0f + 16.0f) * zoomVal;
+            nk_layout_row_static(ctx, height, float(w), 1);
+			nk_label(ctx, text.c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 	}

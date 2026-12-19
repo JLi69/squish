@@ -28,6 +28,7 @@ namespace gui {
 
 	void displayPauseMenu(nk_context *ctx, int w, int h);
 	void displayGameOver(nk_context *ctx, int w, int h);
+	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 
 	bool loadTranslation(const char *path);
 	std::string getText(const std::string &key);

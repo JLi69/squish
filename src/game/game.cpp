@@ -1,5 +1,6 @@
 #include "game.hpp"
 #include "app.hpp"
+#include "gui.hpp"
 #include <set>
 #include <glm/gtc/matrix_transform.hpp>
 #include <random>
@@ -227,4 +228,15 @@ float Game::getTime() const {
 
 bool Game::getPaused() const {
 	return paused;
+}
+
+std::string Game::getInteractText() const {
+	return interactText;
+}
+
+void Game::setInteractText() {
+	if(player.getGooBarProgress() >= 1.0f)
+		interactText = gui::getText("goo_bar_full");
+	else if(!interactText.empty())
+		interactText = "";
 }

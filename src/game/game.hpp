@@ -38,6 +38,7 @@ class Game {
 	Player player = Player(0, 0);
 	TileVaos tileVaos;
 	Camera2D camera = Camera2D();
+	std::string interactText = "";
 
 	void movePlayer();
 	// Returns true if a block was able to be succesfully pushed
@@ -49,6 +50,7 @@ class Game {
 	void updateParticles(float dt);
 
 	std::stack<std::pair<int, int>> chunksToUpdate;
+	void setInteractText();
 public:
 	HudData hud;
 
@@ -70,6 +72,7 @@ public:
 	void loadFromGeneratedLevel(GeneratedLevel &genLevel);
 	float getTime() const;
 	bool getPaused() const;
+	std::string getInteractText() const;
 };
 
 bool canPush(const Level &level, int x, int y, int dirx, int diry);

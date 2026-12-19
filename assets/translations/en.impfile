@@ -5,3 +5,7 @@
 "game_over" {
 	"game_over" = "SLIMED";
 }
+
+"interact_text" {
+	"goo_bar_full" = "Press Z to make a goo bomb.";
+}

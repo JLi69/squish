@@ -210,6 +210,8 @@ void Game::updateParticles(float dt) {
 }
 
 void Game::update(float dt) {
+	setInteractText();
+
 	// Pause the game
 	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED) {
 		// Do not pause the game if the player is dead
