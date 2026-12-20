@@ -15,6 +15,43 @@
 #define MAX_VERTEX_BUFFER 512 * 1024
 #define MAX_ELEMENT_BUFFER 128 * 1024
 
+void hud(Game &game, int w, int h) {
+	const Player &player = game.getPlayer();
+	float currentTime = game.getTime();
+
+	if(player.isDead())
+		return;
+
+	int health = player.getHealth(), maxHealth = player.getMaxHealth();
+	gui::displayHearts(w, h, health, maxHealth, currentTime);
+	gui::displayGooBar(w, h, game.hud.displayGooBarProgress, currentTime);
+
+	Transform iconTransform, digitTransform;
+	const glm::vec2 digitScale = glm::vec2(9.0f, 16.0f) * 2.0f;
+
+	// Display goo bomb counter
+	// Icon
+	glm::vec2 iconPos = gui::getTopLeft(w, h) + glm::vec2(4.0f, -50.0f);
+	iconTransform = Transform(iconPos, glm::vec2(56.0f), -20.0f);
+	iconTransform.scale *= game.hud.gooBombScale;
+	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
+	displayIcon("goo_bomb_icon", iconTransform);
+	// Number
+	digitTransform = Transform(iconPos + glm::vec2(35.0f, -4.0f), digitScale);
+	displayUint(digitTransform, colors::WHITE, player.gooBombCount);
+
+	// Display goo coin counter
+	// Icon
+	iconPos = gui::getTopLeft(w, h) + glm::vec2(2.0f, -110.0f);
+	iconTransform = Transform(iconPos, glm::vec2(40.0f));
+	iconTransform.scale *= game.hud.gooCoinScale;
+	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
+	displayIcon("goo_coin", iconTransform);
+	// Number
+	digitTransform = Transform(iconPos + glm::vec2(38.0f, 0.0f), digitScale);
+	displayUint(digitTransform, colors::WHITE, int(game.hud.gooCoinDisplayNum));
+}
+
 void display(Game &game, int w, int h) {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -39,7 +76,8 @@ void display(Game &game, int w, int h) {
 		float z = getZFromY(pushedTile.translateY.value() - 0.5f, topy, boty);
 		displayChunk(pushedTile.vao, tileShader, offset, z);
 	}
-
+	
+	// Pushed tile shadows
 	VAOS->bind("quad");
 	setupShaderCam("tile_shadow_shader", w, h, DEFAULT_ZOOM, camMat);
 	ShaderProgram &tileShadowShader = SHADERS->getShader("tile_shadow_shader");
@@ -105,107 +143,9 @@ void display(Game &game, int w, int h) {
 		if(displayParticle(*particle, game.getLevel(), windowCamMat))
 			particleCount++;
 	}
-
-	// Display HUD
-	float zoom = gui::getUiZoomValue(w, h);
-	glm::vec4 topLeft = glm::vec4(
-		-float(w) / 2.0f * 1.0f / zoom + 32.0f,
-		float(h) / 2.0f * 1.0f / zoom - 32.0f,
-		0.0f,
-		1.0f
-	);
-	setupShaderForUi("flat_sprite_shader", w, h, zoom);
-	if(!player.isDead()) {
-		for(int i = player.getMaxHealth() - 1; i >= 0; i--) {
-			glm::vec4 pos = topLeft + glm::vec4(48.0f, 0.0f, 0.0f, 0.0f) * float(i);
-			float scale = 1.0f;
-			if(i == player.getHealth() - 1 && player.getHealth() > 1)
-				scale = sin(game.getTime() * M_PI * 0.75f) * 0.1f + 1.1f;
-			else if(i == player.getHealth() - 1 && player.getHealth() == 1)
-				scale = sin(game.getTime() * M_PI) * 0.2f + 1.1f;
-			scale *= 48.0f;
-			selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
-			if(i < player.getHealth())
-				displayIcon("heart", Transform(pos, glm::vec2(scale)));
-			else
-				displayIcon("heart_empty", Transform(pos, glm::vec2(scale)));
-		}
-	}
-
-	setupShaderForUi("flat_color_shader", w, h, zoom);
-
-	glm::vec4 bottom = glm::vec4(
-		0.0f,
-		-float(h) / 2.0f * 1.0f / zoom,
-		0.0f,
-		1.0f
-	);
-
-	if(!player.isDead()) {
-		// Display 'goo bar'
-		Transform transform;
-		float gooBarWidth = float(w) * 0.6f;
-		float gooBarHeight = gooBarWidth * 0.03f;
-		glm::vec2 size = glm::vec2(gooBarWidth, gooBarHeight) / zoom;
-		glm::vec4 offset = glm::vec4(
-			0.0f, 
-			gooBarHeight / 2.0f, 
-			0.0f, 
-			0.0f
-		) / zoom + glm::vec4(0.0f, 20.0f, 0.0f, 0.0f) * zoom;
-
-		// Outline
-		transform = Transform(bottom + offset, size + glm::vec2(5.0f));
-		displayColorRect(transform, Color(0.0f, 0.75f, 0.0f, 0.5f));
-		// Display background
-		transform = Transform(bottom + offset, size);
-		displayColorRect(transform, Color(0.0f, 0.25f, 0.0f, 0.5f));
-		// Progress bar	
-		glm::vec2 progress = glm::vec2(size.x * game.hud.displayGooBarProgress, size.y);
-		glm::vec4 progressOffset = glm::vec4(-size.x / 2.0f + progress.x / 2.0f, 0.0f, 0.0f, 0.0f);
-		transform = Transform(bottom + offset + progressOffset, progress);
-		displayColorRect(transform, Color(0.2f, 1.0f, 0.2f, 0.3f));
-		// Goo bomb icon
-		float scale = 1.0f;
-		if(player.getGooBarProgress() >= 1.0f)
-			scale = sin(game.getTime() * M_PI * 1.5f) * 0.1f + 1.1f;
-		scale *= 56.0f;
-		setupShaderForUi("flat_sprite_shader", w, h, zoom);
-		glm::vec4 iconPos = bottom + offset + glm::vec4(size.x / 2.0f, 6.0f, 0.0f, 0.0f);
-		Transform gooBombTransform = Transform(iconPos, glm::vec2(scale), -20.0f);
-		selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
-		displayIcon("goo_bomb_icon", gooBombTransform);
-
-		// Display goo bomb counter
-		iconPos = topLeft + glm::vec4(4.0f, -50.0f, 0.0f, 0.0f);
-		gooBombTransform = Transform(iconPos, glm::vec2(56.0f), -20.0f);
-		gooBombTransform.scale *= game.hud.gooBombScale;
-		selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
-		displayIcon("goo_bomb_icon", gooBombTransform);
-
-		glm::vec2 digitScale = glm::vec2(9.0f, 16.0f) * 2.0f;
-		Transform digitTransform = Transform(
-			iconPos + glm::vec4(35.0f, -4.0f, 0.0f, 0.0f),
-			digitScale
-		);
-		displayUint(digitTransform, colors::WHITE, player.gooBombCount);
-
-		// Display goo coin counter
-		iconPos = topLeft + glm::vec4(2.0f, -110.0f, 0.0f, 0.0f);
-		Transform gooCoinTransform = Transform(iconPos, glm::vec2(40.0f));
-		gooCoinTransform.scale *= game.hud.gooCoinScale;
-		selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(0.0f));
-		displayIcon("goo_coin", gooCoinTransform);
-
-		digitTransform = Transform(
-			iconPos + glm::vec4(38.0f, 0.0f, 0.0f, 0.0f),
-			digitScale
-		);
-		displayUint(digitTransform, colors::WHITE, int(game.hud.gooCoinDisplayNum));
-	}
 }
 
-void displayGui(Game &game, nk_context *ctx, int w, int h) {
+void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	static float currentTime = 0.0f;
 	static float playerDeathTime = 0.0f;
 	const float GAME_OVER_DELAY = 1.0f;
@@ -297,7 +237,8 @@ int main(int argc, char *argv[]) {
 		glfwGetWindowSize(window, &w, &h);
 		nk_glfw3_new_frame(&glfw);
 		display(game, w, h);
-		displayGui(game, ctx, w, h);
+		hud(game, w, h);
+		displayNkGui(game, ctx, w, h);
 		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);

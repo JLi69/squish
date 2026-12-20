@@ -10,6 +10,8 @@
 #define NK_KEYSTATE_BASED_INPUT
 #include <nuklear/nuklear.h>
 #include <string>
+#include <glm/glm.hpp>
+#include "display.hpp"
 
 namespace gui {
 	enum UiZoom {
@@ -30,6 +32,17 @@ namespace gui {
 	void displayGameOver(nk_context *ctx, int w, int h);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 
+	void displayHearts(int w, int h, int health, int maxHealth, float currentTime);
+	void displayGooBar(int w, int h, float gooBarProgress, float currentTime);
+
 	bool loadTranslation(const char *path);
 	std::string getText(const std::string &key);
+
+	// Anchors to place GUI items
+	glm::vec2 getTopLeft(int w, int h);
+	glm::vec2 getBottom(int w, int h);
+
+	// Positions/sizes of GUI elements
+	Transform getGooBarTransform(int w, int h);
+	struct nk_vec2 screenPosToNk(glm::vec2 pos);
 }
