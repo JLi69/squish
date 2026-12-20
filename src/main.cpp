@@ -152,8 +152,10 @@ void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	float dt = game.getTime() - currentTime;
 	currentTime = game.getTime();
 
-	if(!game.getPlayer().isDead())
+	if(!game.getPlayer().isDead()) {
 		gui::displayInteractText(ctx, w, h, game.getInteractText());
+		gui::displayControls(ctx, w, h);
+	}
 
 	if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h);

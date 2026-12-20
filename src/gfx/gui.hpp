@@ -25,12 +25,14 @@ namespace gui {
 
 	void setTitleFont(nk_context *ctx, UiZoom zoom);
 	void setRegularFont(nk_context *ctx, UiZoom zoom);
+	void setSmallFont(nk_context *ctx, UiZoom zoom);
 	UiZoom getUiZoom(int w, int h);
 	float getUiZoomValue(int w, int h);
 
 	void displayPauseMenu(nk_context *ctx, int w, int h);
 	void displayGameOver(nk_context *ctx, int w, int h);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
+	void displayControls(nk_context *ctx, int w, int h);
 
 	void displayHearts(int w, int h, int health, int maxHealth, float currentTime);
 	void displayGooBar(int w, int h, float gooBarProgress, float currentTime);

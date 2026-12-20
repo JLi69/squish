@@ -1,6 +1,27 @@
 # This is a list of fonts used and fonts of different sizes
 
 # Regular text fonts
+"small_10pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "10";
+}
+
+"small_15pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "15";
+}
+
+"small_20pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "20";
+}
+
+"small_30pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "30";
+}
+
+# Regular text fonts
 "regular_14pt" {
 	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
 	"fontsz" = "14";

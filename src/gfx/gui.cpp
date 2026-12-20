@@ -40,6 +40,23 @@ namespace gui {
 		}
 	}
 
+	void setSmallFont(nk_context *ctx, UiZoom zoom) {
+		switch(zoom) {
+		case VERY_SMALL:
+			FONTS->pushFont(ctx, "small_10pt");
+			break;
+		case SMALL:
+			FONTS->pushFont(ctx, "small_15pt");
+			break;
+		case NORMAL:
+			FONTS->pushFont(ctx, "small_20pt");
+			break;
+		case LARGE:
+			FONTS->pushFont(ctx, "small_30pt");
+			break;
+		}
+	}
+
 	void displayPauseMenu(nk_context *ctx, int w, int h) {
 		nk_style* s = &ctx->style;
 		UiZoom zoom = getUiZoom(w, h);
@@ -121,6 +138,30 @@ namespace gui {
 			setRegularFont(ctx, zoom);
 			nk_layout_row_static(ctx, height, float(w), 1);
 			nk_label(ctx, text.c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
+	void displayControls(nk_context *ctx, int w, int h) {
+		std::vector<std::string> text = {
+			getText("interact"),
+			getText("bomb"),
+		};
+
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+		float zoomValue = getUiZoomValue(w, h);
+		float height = 24.0f * float(text.size()) * zoomValue;
+		const float PADDING = 8.0f * zoomValue;
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		if(nk_begin(ctx, "controls", nk_rect(PADDING, h - height - PADDING, w, height), NK_WINDOW_NO_SCROLLBAR)) {	
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setSmallFont(ctx, zoom);
+			nk_layout_row_static(ctx, 14.0f * zoomValue, float(w), 1);
+			for(const std::string &s : text)
+				nk_label(ctx, s.c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_LEFT);
 			FONTS->popFont(ctx);
 		}
 		nk_end(ctx);

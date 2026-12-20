@@ -9,3 +9,8 @@
 "interact_text" {
 	"goo_bar_full" = "Press Z to make a goo bomb.";
 }
+
+"controls" {
+	"interact" = "(Z) - interact";
+	"bomb" = "(C) - place goo bomb";
+}
