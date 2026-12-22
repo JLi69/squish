@@ -98,3 +98,41 @@
 	"path" = "assets/textures/ui/digits.png";
 	"flip" = "true";
 }
+
+"spaceship" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/spaceship.png";
+	"flip" = "true";
+}
+
+"mafia_spaceship" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/mafia_spaceship.png";
+	"flip" = "true";
+}
+
+"star" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/star.png";
+}
+
+"earth" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/earth.png";
+}
+
+"atmosphere" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/atmosphere.png";
+}
+
+"laser_bullet" {
+	"target" = "texture2d";
+	"path" = "assets/textures/laser_bullet.png";
+}
+
+"escape_pod" {
+	"target" = "texture2d";
+	"path" = "assets/textures/cutscene/escape_pod.png";
+	"flip" = "true";
+}

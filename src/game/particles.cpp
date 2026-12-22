@@ -90,6 +90,46 @@ bool ExplosionParticle::finished() const {
 	return currentScale <= 0.0f;
 }
 
+TrailParticle::TrailParticle(glm::vec2 pos, float scale, float lifetime, Color col) {
+	sprite = Sprite("particle", glm::vec2(0.0f));
+	sprite.onTop = true;
+	sprite.drawShadow = false;
+	position = pos;
+	color = col;
+	floory = 0.0f;
+	sprite.rotation = randf_range(0.0f, 360.0f);
+	sprite.scale = glm::vec2(scale);
+	sprite.shadowScale = glm::vec2(scale * 1.3f, 0.15f);
+	sprite.shadowOffset = glm::vec2(0.0f, -scale / 2.0f * 0.9f);
+
+	defaultShadowScale = sprite.shadowScale;
+	defaultSpriteScale = sprite.scale;
+
+	gravity = 0.0f;
+	floorAffected = false;
+
+	z = 0.0f;
+
+	rotationSpeed = randf_range(180.0f, 360.0f);
+	if(rand() % 2 == 0)
+		rotationSpeed *= -1.0f;
+	particleLifetime = lifetime;
+	currentScale = scale;
+}
+
+void TrailParticle::update(float dt) {
+	Particle::update(dt);
+
+	sprite.rotation += rotationSpeed * dt;
+	currentScale = defaultSpriteScale.x * (1.0f - time / particleLifetime);
+	currentScale = fmax(currentScale, 0.0f);
+	sprite.scale = currentScale * defaultSpriteScale;
+}
+
+bool TrailParticle::finished() const {
+	return sprite.scale.x <= 0.0f;
+}
+
 void addBloodParticles(
 	ParticleList &particles,
 	int count,
@@ -146,5 +186,46 @@ void addTileParticles(ParticleList &particles, int count, glm::vec2 center, Tile
 		
 		particle->vel = glm::normalize(glm::vec2(dx + 0.5f, randf_range(0.2f, 0.3f))) * 2.0f;
 		particles.push_back(std::move(particle));
+	}
+}
+
+void TrailGenerator::addTrail(
+	ParticleList &particles,
+	glm::vec2 pos,
+	float rotation,
+	int count,
+	float dt
+) {
+	addParticleTimer -= dt;
+	if(addParticleTimer > 0.0f)
+		return;
+	addParticleTimer = addParticleInterval;
+
+	float rotationRadians = glm::radians(rotation);
+	for(const auto offset : offsets) {
+		for(int i = 0; i < count; i++) {
+			float radians = randf_range(0.0f, 2.0f * M_PI);
+			float dist = randf_range(0.0f, radius);
+			glm::vec2 translation = glm::vec2(cos(radians), sin(radians)) * dist;
+			
+			glm::vec2 rotatedOffset;
+			rotatedOffset.x = offset.x * cos(rotationRadians) - offset.y * sin(rotationRadians);
+			rotatedOffset.y = offset.y * cos(rotationRadians) + offset.x * sin(rotationRadians); 
+			
+			std::unique_ptr<TrailParticle> particle = std::make_unique<TrailParticle>(
+				pos + translation + rotatedOffset,
+				randf_range(scaleRange.first, scaleRange.second),
+				randf_range(lifetimeRange.first, lifetimeRange.second),
+				color
+			);
+			float speed = randf_range(speedRange.first, speedRange.second);
+			
+			glm::vec2 rotatedDir;
+			rotatedDir.x = dir.x * cos(rotationRadians) - dir.y * sin(rotationRadians);
+			rotatedDir.y = dir.y * cos(rotationRadians) + dir.x * sin(rotationRadians); 
+			
+			particle->vel = rotatedDir * speed;
+			particles.push_back(std::move(particle));
+		}
 	}
 }

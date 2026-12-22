@@ -12,8 +12,7 @@
 #include "audio.hpp"
 #include "gui.hpp"
 
-#define MAX_VERTEX_BUFFER 512 * 1024
-#define MAX_ELEMENT_BUFFER 128 * 1024
+void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw);
 
 void hud(Game &game, int w, int h) {
 	const Player &player = game.getPlayer();
@@ -227,6 +226,9 @@ int main(int argc, char *argv[]) {
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	float dt = 0.0f;
+	// Run an intro cutscene before running the main loop
+	if(!useTestLevel)
+		cutscene(window, ctx, &glfw);
 	// Main loop
 	while(!glfwWindowShouldClose(window)) {
 		float begin = glfwGetTime();
@@ -243,7 +245,7 @@ int main(int argc, char *argv[]) {
 		displayNkGui(game, ctx, w, h);
 		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
-		glEnable(GL_BLEND);
+		glEnable(GL_BLEND);	
 
 		SNDSRC->cleanupSources();
 

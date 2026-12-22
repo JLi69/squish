@@ -31,7 +31,7 @@ void main() {
 	texColor.b = max(texColor.b, float(!useColorTexture));
 	texColor.a = max(texColor.a, float(!useColorTexture));
 	fragColor *= texColor;
-	
+
 	if(fragColor.a < 0.1)
 		discard;
 }

@@ -14,3 +14,8 @@
 	"interact" = "(Z) - interact";
 	"bomb" = "(C) - place goo bomb";
 }
+
+"cutscene" {
+	"cutscene_title" = "> Earth, Sol System, Sector Alpha-9";
+	"skip" = "Press (Z)/(Enter) to skip.";
+}
