@@ -55,8 +55,8 @@ bool displayFlatSprite(
 	const Level &level, 
 	const glm::mat4 &windowCamMat
 );
-// Displays a 2D sprite on top of the screen (no depth)
-bool displaySprite2D(const Sprite &sprite, glm::vec2 pos, const glm::mat4 &windowCamMat);
+// Displays a 2D sprite at a fixed z location
+bool displaySprite2D(const Sprite &sprite, glm::vec2 pos, const glm::mat4 &windowCamMat, float z = -1.0f);
 // Displays a particle
 bool displayParticle(
 	const Particle &particle,

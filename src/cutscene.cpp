@@ -79,6 +79,7 @@ struct CutsceneObjects {
 		bool visible = false;
 		float launchTimer = 0.0f;
 		float speed = INITIAL_ESCAPE_POD_SPEED;
+		TrailGenerator trail;
 	} escapePod;
 	struct {
 		Sprite sprite;
@@ -89,10 +90,20 @@ struct CutsceneObjects {
 	bool skip = false;
 	float fadeInTimer = FADE_IN_TIME;
 	float shootAudioTimer = 0.5f;
+	int currentPart = 1;
 
 	void generateStars();
+	
+	void updatePart1(float dt);
+	void updatePart2(float dt);
 	void update(float dt);
+	
+	void displayPart1(const glm::mat4 &windowCamMat);
+	void displayPart2(const glm::mat4 &windowCamMat);
 	void display(int w, int h, const Camera2D &camera, const Level &dummyLevel);
+	
+	bool part1Done() const;
+	bool part2Done() const;
 	bool done() const;
 };
 
@@ -177,7 +188,19 @@ static CutsceneObjects initCutscene() {
 	cutscene.earth.outerAtmosphere.multColor.a = 0.5f;
 
 	// Escape pod
-	cutscene.escapePod.sprite = Sprite("escape_pod", glm::vec2(0.0f));
+	cutscene.escapePod = {
+		.sprite = Sprite("escape_pod", glm::vec2(0.0f)),
+		.trail = {
+			.offsets = { glm::vec2(0.0f, 0.0f) },
+			.color = Color(1.0f, 0.5f, 0.0f, 0.2f),
+			.radius = 0.3f,
+			.dir = glm::vec2(0.0f, 1.0f),
+			.scaleRange = { 0.8f, 1.5f },
+			.speedRange = { 3.0f, 4.0f },
+			.lifetimeRange = { 0.75f, 1.2f },
+			.addParticleInterval = 0.02f,
+		},
+	};
 	cutscene.escapePod.sprite.rotation = -45.0f;
 	cutscene.escapePod.sprite.scale = glm::vec2(0.3f);
 	cutscene.escapePod.dir = -getDir(cutscene.escapePod.sprite.rotation + 90.0f);
@@ -207,12 +230,7 @@ void CutsceneObjects::generateStars() {
 	}
 }
 
-void CutsceneObjects::update(float dt) {
-	// Skip cutscene
-	if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED 
-		|| getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED)
-		skip = true;
-
+void CutsceneObjects::updatePart1(float dt) {	
 	earth.sprite.rotation += dt * 10.0f;
 	earth.innerAtmosphere.rotation -= dt * 10.0f;
 	earth.outerAtmosphere.rotation += dt * 4.0f;
@@ -273,7 +291,47 @@ void CutsceneObjects::update(float dt) {
 		spaceship.trail.addTrail(particles, spaceship.sprite.offset, ROTATION, 4, dt);
 		spaceship.fireTrail.addTrail(particles, spaceship.sprite.offset, ROTATION, 4, dt);
 	}
-	mafiaSpaceship.trail.addTrail(particles, mafiaSpaceship.sprite.offset, ROTATION, 4, dt);
+	mafiaSpaceship.trail.addTrail(particles, mafiaSpaceship.sprite.offset, ROTATION, 4, dt);	
+}
+
+void CutsceneObjects::updatePart2(float dt) {
+	escapePod.sprite.offset += escapePod.speed * escapePod.dir * dt;
+	escapePod.trail.addTrail(particles, escapePod.sprite.offset, escapePod.sprite.rotation, 8, dt);
+}
+
+void CutsceneObjects::update(float dt) {
+	// Skip cutscene
+	if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED 
+		|| getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED)
+		skip = true;
+
+	switch(currentPart) {
+	case 1:
+		updatePart1(dt);
+		if(part1Done()) {
+			generateStars();
+			currentPart++;
+			escapePod.sprite.scale = glm::vec2(1.0f);
+			escapePod.sprite.offset = glm::vec2(8.0f, 8.0f);
+			escapePod.speed = INITIAL_ESCAPE_POD_SPEED * 0.75f;
+		}
+		break;
+	case 2:
+		updatePart2(dt);
+		if(part2Done()) {
+			currentPart++;
+			SNDSRC->playid("explosion");
+			fadeInTimer = 5.0f;
+		}
+		break;
+	case 3:
+		fadeInTimer -= dt;
+		if(fadeInTimer <= 0.0f)
+			currentPart++;
+		break;
+	default:
+		break;
+	}
 
 	// Update particle list
 	cleanupList(particles);
@@ -288,16 +346,10 @@ void CutsceneObjects::update(float dt) {
 	}
 }
 
-void CutsceneObjects::display(int w, int h, const Camera2D &camera, const Level &dummyLevel) {
-	glm::mat4 camMat = camera.getMat();
-	glm::mat4 windowMat = calculateWindowMat(w, h, DEFAULT_ZOOM);
-	glm::mat4 windowCamMat = windowMat * camMat;
-
-	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);
-
+void CutsceneObjects::displayPart1(const glm::mat4 &windowCamMat) {
 	for(const auto &star : stars)
-		displaySprite2D(star, glm::vec2(0.0f), windowCamMat);
-	
+		displaySprite2D(star, glm::vec2(0.0f), windowCamMat, 1.0f);
+
 	displaySprite2D(earth.outerAtmosphere, glm::vec2(0.0f), windowCamMat);
 	displaySprite2D(earth.sprite, glm::vec2(0.0f), windowCamMat);
 	displaySprite2D(earth.innerAtmosphere, glm::vec2(0.0f), windowCamMat);
@@ -310,6 +362,32 @@ void CutsceneObjects::display(int w, int h, const Camera2D &camera, const Level 
 		displaySprite2D(laserBullet.sprite, glm::vec2(0.0f), windowCamMat);
 	
 	displaySprite2D(mafiaSpaceship.sprite, glm::vec2(0.0f), windowCamMat);
+}
+
+void CutsceneObjects::displayPart2(const glm::mat4 &windowCamMat) {
+	for(const auto &star : stars)
+		displaySprite2D(star, glm::vec2(0.0f), windowCamMat, 1.0f);
+
+	displaySprite2D(escapePod.sprite, glm::vec2(0.0f), windowCamMat);
+}
+
+void CutsceneObjects::display(int w, int h, const Camera2D &camera, const Level &dummyLevel) {
+	glm::mat4 camMat = camera.getMat();
+	glm::mat4 windowMat = calculateWindowMat(w, h, DEFAULT_ZOOM);
+	glm::mat4 windowCamMat = windowMat * camMat;
+
+	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);	
+	
+	switch(currentPart) {
+	case 1:
+		displayPart1(windowCamMat);
+		break;
+	case 2:
+		displayPart2(windowCamMat);
+		break;
+	default:
+		break;
+	}
 	
 	// Display particles
 	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(1.0f));
@@ -322,12 +400,24 @@ void CutsceneObjects::display(int w, int h, const Camera2D &camera, const Level 
 	}
 }
 
-bool CutsceneObjects::done() const {
-	if(skip)
-		return true;
+bool CutsceneObjects::part1Done() const {
 	if(escapePod.sprite.scale.x > 0.0f)
 		return false;
 	if(mafiaSpaceship.sprite.offset.y <= 36.0f)
+		return false;
+	return true;
+}
+
+bool CutsceneObjects::part2Done() const {
+	if(escapePod.sprite.offset.y > -24.0f)
+		return false;
+	return true;
+}
+
+bool CutsceneObjects::done() const {
+	if(skip)
+		return true;
+	if(currentPart <= 3)
 		return false;
 	if(SNDSRC->sourceCount() > 0)
 		return false;
@@ -396,7 +486,8 @@ void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw) {
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		cutscene.display(w, h, camera, dummyLevel);	
 		nk_glfw3_new_frame(glfw);
-		displayIntroTitle(ctx, glfw, w, h, cutscene.fadeInTimer);
+		if(cutscene.currentPart == 1)
+			displayIntroTitle(ctx, glfw, w, h, cutscene.fadeInTimer);
 		displaySkipText(ctx, glfw, w, h);
 		nk_glfw3_render(glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);

@@ -212,12 +212,12 @@ bool displayFlatSprite(
 	return true;
 }
 
-bool displaySprite2D(const Sprite &sprite, glm::vec2 pos, const glm::mat4 &windowCamMat) {
+bool displaySprite2D(const Sprite &sprite, glm::vec2 pos, const glm::mat4 &windowCamMat, float z) {
 	VAOS->bind("quad");
 	ShaderProgram &spriteShader = SHADERS->getShader("flat_sprite_shader");
 
 	float displayy = pos.y + sprite.offset.y;
-	glm::vec3 displayPos = glm::vec3(pos.x + sprite.offset.x, displayy, -1.0f);
+	glm::vec3 displayPos = glm::vec3(pos.x + sprite.offset.x, displayy, z);
 	glm::mat4 transform = glm::mat4(1.0f);
 	transform = glm::translate(transform, displayPos);
 	transform = glm::rotate(transform, glm::radians(sprite.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
