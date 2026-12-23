@@ -73,5 +73,6 @@ struct TrailGenerator {
 		lifetimeRange = { 1.0f, 1.0f };
 	float addParticleInterval = 1.0f;
 	float addParticleTimer = 0.0f;
+	float z = 0.0f;
 	void addTrail(ParticleList &particles, glm::vec2 pos, float rotation, int count, float dt);
 };

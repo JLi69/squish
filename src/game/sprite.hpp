@@ -23,4 +23,6 @@ struct Sprite {
 		spriteTexId = texId;
 		offset = pos;
 	}
+	// Default constructor
+	Sprite() {}
 };

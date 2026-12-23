@@ -256,18 +256,19 @@ bool displayParticle(const Particle &particle, const Level &level, const glm::ma
 	glm::vec3 displayPos = glm::vec3(particle.position.x + particle.sprite.offset.x, displayy, z);
 	glm::mat4 transform = glm::mat4(1.0f);
 	transform = glm::translate(transform, displayPos);
-	transform = glm::scale(transform, glm::vec3(particle.sprite.scale, 1.0f));
-	transform = glm::rotate(
-		transform,
-		glm::radians(particle.sprite.rotation), 
-		glm::vec3(0.0f, 0.0f, 1.0f)
-	);
+	transform = glm::scale(transform, glm::vec3(particle.sprite.scale, 1.0f));	
 
 	glm::vec2 botLeft = transform * glm::vec4(-1.0f, -1.0f, 0.0f, 1.0f),
 		topRight = transform * glm::vec4(1.0f, 1.0f, 0.0f, 1.0f);
 	BoundingRectangle boundingRect(botLeft, topRight);
 	if(!boundingRect.insideCameraView(windowCamMat))
 		return false;
+
+	transform = glm::rotate(
+		transform,
+		glm::radians(particle.sprite.rotation), 
+		glm::vec3(0.0f, 0.0f, 1.0f)
+	);
 	
 	// Display shadow
 	if(particle.sprite.drawShadow) {

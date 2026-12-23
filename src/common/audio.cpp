@@ -325,6 +325,10 @@ namespace audio {
 			source.stop();
 	}
 
+	unsigned int SoundSourceManager::sourceCount() const {
+		return sources.size();
+	}
+
 	void updateListener(
 		const glm::vec3 &listenerpos,
 		const glm::vec3 &direction

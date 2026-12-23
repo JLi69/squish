@@ -16,6 +16,6 @@
 }
 
 "cutscene" {
-	"cutscene_title" = "> Earth, Sol System, Sector Alpha-9";
+	"cutscene_title" = "Earth, Sol System, Sector Alpha-9";
 	"skip" = "Press (Z)/(Enter) to skip.";
 }

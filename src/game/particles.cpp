@@ -108,8 +108,6 @@ TrailParticle::TrailParticle(glm::vec2 pos, float scale, float lifetime, Color c
 	gravity = 0.0f;
 	floorAffected = false;
 
-	z = 0.0f;
-
 	rotationSpeed = randf_range(180.0f, 360.0f);
 	if(rand() % 2 == 0)
 		rotationSpeed *= -1.0f;
@@ -225,6 +223,7 @@ void TrailGenerator::addTrail(
 			rotatedDir.y = dir.y * cos(rotationRadians) + dir.x * sin(rotationRadians); 
 			
 			particle->vel = rotatedDir * speed;
+			particle->z = z;
 			particles.push_back(std::move(particle));
 		}
 	}
