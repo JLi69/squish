@@ -12,6 +12,11 @@
 #include "audio.hpp"
 #include "gui.hpp"
 
+enum GameScreen {
+	GAME,
+	MAIN_MENU,
+};
+
 void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw);
 
 void hud(Game &game, int w, int h) {
@@ -177,6 +182,42 @@ void initShaderUniforms() {
 	flatSpriteShader.uniformInt("colorTex", 1);
 }
 
+void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
+	float dt = 0.0f;
+	// Main loop
+	while(!glfwWindowShouldClose(window)) {
+		float begin = glfwGetTime();
+
+		game.update(dt);
+		game.updateHud(dt);
+
+		game.updateChunkVaos();
+		int w, h;
+		glfwGetWindowSize(window, &w, &h);
+		nk_glfw3_new_frame(glfw);
+		display(game, w, h);
+		hud(game, w, h);
+		displayNkGui(game, ctx, w, h);
+		nk_glfw3_render(glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_BLEND);	
+
+		SNDSRC->cleanupSources();
+
+		updateInputStates();
+		glfwSwapBuffers(window);
+		glfwPollEvents();
+
+		gfx::outputErrors();
+
+		dt = glfwGetTime() - begin;
+	}
+
+	game.clearVaos();
+}
+
+std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
+
 int main(int argc, char *argv[]) {
 	srand(time(NULL));
 	// Initialize audio device
@@ -217,45 +258,33 @@ int main(int argc, char *argv[]) {
 		game.initTestLevel();
 		game.getPlayer().setGooBarValue(1.0f);
 	}
-	else {
-		game.initCaveLevel();
-	}
 
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	float dt = 0.0f;
 	// Run an intro cutscene before running the main loop
 	if(!useTestLevel)
 		cutscene(window, ctx, &glfw);
-	// Main loop
+	GameScreen currentScreen = MAIN_MENU;
+	if(useTestLevel)
+		currentScreen = GAME;
 	while(!glfwWindowShouldClose(window)) {
-		float begin = glfwGetTime();
-
-		game.update(dt);
-		game.updateHud(dt);
-
-		game.updateChunkVaos();
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-		nk_glfw3_new_frame(&glfw);
-		display(game, w, h);
-		hud(game, w, h);
-		displayNkGui(game, ctx, w, h);
-		nk_glfw3_render(&glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
-		glEnable(GL_DEPTH_TEST);
-		glEnable(GL_BLEND);	
-
-		SNDSRC->cleanupSources();
-
-		updateInputStates();
-		glfwSwapBuffers(window);
-		glfwPollEvents();
-
-		gfx::outputErrors();
-
-		dt = glfwGetTime() - begin;
+		std::string action = "";
+		switch(currentScreen) {
+		case GAME:
+			runGame(window, game, ctx, &glfw);
+			break;
+		case MAIN_MENU:
+			action = mainMenu(window, game, ctx, &glfw);
+			if(action == "play") {
+				currentScreen = GAME;
+				game.initCaveLevel();
+			}
+			else
+				glfwSetWindowShouldClose(window, true);
+			break;
+		}
 	}
 
 	// Clean up

@@ -42,6 +42,12 @@
 	"fontsz" = "48";
 }
 
+# Large fonts
+"large_72pt" {
+	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Regular.ttf";
+	"fontsz" = "72";
+}
+
 # Title text fonts
 "title_font_48pt" {
 	"path" = "assets/fonts/8BitOperator/8bitOperatorPlus-Bold.ttf";

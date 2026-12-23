@@ -19,3 +19,8 @@
 	"cutscene_title" = "Earth, Sol System, Sector Alpha-9";
 	"skip" = "Press (Z)/(Enter) to skip.";
 }
+
+"main_menu" {
+	"menu_play" = "Play";
+	"menu_quit" = "Quit";
+}

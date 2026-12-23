@@ -240,3 +240,11 @@ void Game::setInteractText() {
 	else if(!interactText.empty())
 		interactText = "";
 }
+
+void Game::clearVaos() {
+	for(auto &pair : tileVaos) {
+		gfx::Vao &vao = pair.second;
+		gfx::destroyVao(vao);
+	}
+	tileVaos.clear();
+}

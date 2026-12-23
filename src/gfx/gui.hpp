@@ -16,6 +16,7 @@ namespace gui {
 	const nk_style_item TRANSPARENT = nk_style_item_color(nk_rgba(0, 0, 0, 0));
 
 	void setTitleFont(nk_context *ctx, UiZoom zoom);
+	void setLargeFont(nk_context *ctx, UiZoom zoom);
 	void setRegularFont(nk_context *ctx, UiZoom zoom);
 	void setSmallFont(nk_context *ctx, UiZoom zoom);
 	UiZoom getUiZoom(int w, int h);

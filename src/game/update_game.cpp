@@ -226,7 +226,7 @@ void Game::update(float dt) {
 
 	// Update the position we are currently listening audio from
 	glm::vec3 playerListenPos = glm::vec3(player.getDisplayPos(), 0.0f);
-	audio::updateListener(playerListenPos, glm::vec3(0.0f, 0.0f, 0.0f));
+	audio::updateListener(playerListenPos, glm::vec3(0.0f));
 
 	if(paused)
 		return;

@@ -23,6 +23,23 @@ namespace gui {
 		}
 	}
 
+	void setLargeFont(nk_context *ctx, UiZoom zoom) {
+		switch(zoom) {
+		case VERY_SMALL:
+			FONTS->pushFont(ctx, "regular_24pt");
+			break;
+		case SMALL:
+			FONTS->pushFont(ctx, "regular_32pt");
+			break;
+		case NORMAL:
+			FONTS->pushFont(ctx, "regular_48pt");
+			break;
+		case LARGE:
+			FONTS->pushFont(ctx, "large_72pt");
+			break;
+		}
+	}
+
 	void setRegularFont(nk_context *ctx, UiZoom zoom) {
 		switch(zoom) {
 		case VERY_SMALL:

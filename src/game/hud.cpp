@@ -17,6 +17,17 @@ void HudData::updateDisplayGooBar(float dt, float gooBarProgress) {
 	displayGooBarProgress = std::clamp(displayGooBarProgress, 0.0f, 1.0f);
 }
 
+void HudData::setTransition(float length) {
+	transitionTimer = 0.0f;
+	transitionLength = length;
+}
+
+float HudData::getTransition() const {
+	if(transitionLength <= 0.0f)
+		return 0.0f;
+	return transitionTimer / transitionLength;
+}
+
 void HudData::updateGooCoinDisplay(float dt, unsigned int gooCoinCount) {
 	float diff = float(gooCoinCount) - gooCoinDisplayNum;
 	if(std::abs(diff) < 0.1f) {
@@ -42,4 +53,5 @@ void Game::updateHud(float dt) {
 
 	hud.gooBombScale = std::max(1.0f, hud.gooBombScale - dt * 0.75f);
 	hud.gooCoinScale = std::max(1.0f, hud.gooCoinScale - dt * 0.75f);
+	hud.transitionTimer = std::min(hud.transitionTimer + dt, hud.transitionLength);
 }

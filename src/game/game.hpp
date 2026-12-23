@@ -25,6 +25,12 @@ struct HudData {
 	float gooBombScale = 1.0f;
 	float gooCoinScale = 1.0f;
 	float gooCoinDisplayNum = 0.0f;
+	float transitionLength = 0.0f;
+	float transitionTimer = 0.0f;
+	int selectedItem = 0;
+	void setTransition(float length);
+	// Returns a value between 0.0 and 1.0
+	float getTransition() const;
 	void updateDisplayGooBar(float dt, float gooBarProgress);
 	void updateGooCoinDisplay(float dt, unsigned int gooCoinCount);
 };
@@ -73,6 +79,8 @@ public:
 	float getTime() const;
 	bool getPaused() const;
 	std::string getInteractText() const;
+
+	void clearVaos();
 };
 
 bool canPush(const Level &level, int x, int y, int dirx, int diry);
