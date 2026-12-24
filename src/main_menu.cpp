@@ -1,11 +1,9 @@
 #include "app.hpp"
 #include "audio.hpp"
 #include "assets.hpp"
-#include "game.hpp"
 #include "display.hpp"
 #include "gui.hpp"
-#include <glad/glad.h>
-#include <nuklear/nuklear_glfw_gl3.h>
+#include "game_screens.hpp"
 
 struct MenuElement {
 	std::string text, action;
@@ -34,7 +32,7 @@ static void displayMenu(
 	const float ICON_SZ = 48.0f * zoomValue;
 	float x = ICON_SZ + PADDING;
 	float y = (TITLE_SCALE.y - (TITLE_OFFSET.y + TITLE_SCALE.y / 2.0f)) * zoomValue;
-	if(nk_begin(ctx, "menu", nk_rect(x, y, w, h), NK_WINDOW_NO_SCROLLBAR)) {
+	if(nk_begin(ctx, "menu", nk_rect(x, y, w, h), NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {
 		gui::setLargeFont(ctx, zoom);
 		nk_layout_row_static(ctx, 32.0f * zoomValue, float(w), 1);
 		int index = 0;
@@ -79,7 +77,7 @@ static Menu createMenu() {
 	return {
 		{ .text = gui::getText("menu_play"), .action = "play" },
 		{ .text = gui::getText("menu_settings"), .action = "" },
-		{ .text = gui::getText("menu_credits"), .action = "" },
+		{ .text = gui::getText("menu_credits"), .action = "credits" },
 		{ .text = gui::getText("menu_quit"), .action = "quit" }
 	};
 }
@@ -139,7 +137,7 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 			SNDSRC->playid("splat");
 		}
 
-		if(game.hud.getTransition() >= 0.99f && titleAnimation.scale > 1.0f) {
+		if(game.hud.getTransition() >= 0.25f && titleAnimation.scale > 1.0f) {
 			titleAnimation.scaleSpeed -= titleAnimation.scaleSpeed * dt;
 			titleAnimation.scaleSpeed = std::max(titleAnimation.scaleSpeed, 32.0f);
 			titleAnimation.scale = std::max(1.0f, titleAnimation.scale - dt * titleAnimation.scaleSpeed);

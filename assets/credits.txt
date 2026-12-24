@@ -1,9 +1,19 @@
-CREDITS
--------
-
+Squish
+------
 By NullptrError
 License: GPLv3.0
 (c) 2026, some rights reserved
+
+No Generative AI was used to make this game.
+
+THIRD PARTY LIBRARIES USED
+--------------------------
+GLFW
+glad
+OpenAL-soft
+Nuklear
+stb_image
+dr_wav
 
 THIRD PARTY ARTWORK/RESOURCES USED
 ----------------------------------
@@ -16,7 +26,6 @@ License: SIL Open Font License
 
 Audio
 -----
-
 File: explosion.wav
 Author: Marcelo Fernandez (http://www.marcelofernandezmusic.com)
 URL: https://opengameart.org/content/single-and-multi-explosion

@@ -14,7 +14,7 @@
 static std::unordered_map<KeyCode, InputState> inputStates; 
 
 bool isPressed(InputState state) {
-	return state == JUST_PRESSED || state == RELEASED;
+	return state == JUST_PRESSED || state == PRESSED;
 }
 
 void die(const char *msg) {

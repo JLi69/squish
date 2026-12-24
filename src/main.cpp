@@ -11,13 +11,7 @@
 #include "game.hpp"
 #include "audio.hpp"
 #include "gui.hpp"
-
-enum GameScreen {
-	GAME,
-	MAIN_MENU,
-};
-
-void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw);
+#include "game_screens.hpp"
 
 void hud(Game &game, int w, int h) {
 	const Player &player = game.getPlayer();
@@ -220,8 +214,6 @@ void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 	game.clearVaos();
 }
 
-std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
-
 int main(int argc, char *argv[]) {
 	srand(time(NULL));
 	// Initialize audio device
@@ -285,8 +277,14 @@ int main(int argc, char *argv[]) {
 				currentScreen = GAME;
 				game.initCaveLevel();
 			}
-			else
+			else if(action == "credits")
+				currentScreen = CREDITS;
+			else if(action == "quit")
 				glfwSetWindowShouldClose(window, true);
+			break;
+		case CREDITS:
+			creditsScreen(window, game, ctx, &glfw);
+			currentScreen = MAIN_MENU;
 			break;
 		}
 	}

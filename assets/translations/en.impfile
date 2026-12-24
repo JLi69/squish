@@ -28,3 +28,9 @@
 	"menu_instructions" = "Up/down arrow keys to navigate menu, (Z)/(Enter) to interact.";
 	"copyright" = "(c) NullptrError, some rights reserved (License: GPLv3.0)";
 }
+
+"credits_screen" {
+	"credits_title" = "> CREDITS";
+	"exit_credits" = "Press (Z)/(Enter) to exit.";
+	"scroll_credits" = "Up/down arrow keys to scroll.";
+}

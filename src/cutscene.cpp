@@ -2,11 +2,9 @@
 #include "gui.hpp"
 #include "assets.hpp"
 #include "audio.hpp"
-#include "game.hpp"
 #include "random_utils.hpp"
 #include "colors.hpp"
-#include <glad/glad.h>
-#include <nuklear/nuklear_glfw_gl3.h>
+#include "game_screens.hpp"
 
 static constexpr glm::vec2 getDir(float degrees) {
 	float radians = glm::radians(degrees);
@@ -463,7 +461,8 @@ static void displayIntroTitle(nk_context *ctx, nk_glfw *glfw, int w, int h, floa
 	nk_style_item background = nk_style_item_color(nk_rgba(0, 0, 0, backgroundAlpha));
 	nk_style_push_style_item(ctx, &s->window.fixed_background, background);
 	const float PADDING = 16.0f * gui::getUiZoomValue(w, h);
-	if(nk_begin(ctx, "cutscene_title", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {
+	if(nk_begin(ctx, "cutscene_title", nk_rect(0, 0, w, h), 
+		NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {
 		gui::UiZoom zoom = gui::getUiZoom(w, h);
 		ctx->style.text.color = nk_rgba(255, 255, 255, textAlpha);
 		gui::setRegularFont(ctx, zoom);

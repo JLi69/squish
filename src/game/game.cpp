@@ -7,6 +7,9 @@
 
 void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
 	level = genLevel.level;
+	for(auto &enemy : enemies)
+		enemy.reset();
+	enemies.clear();
 	enemies = std::move(genLevel.enemies);
 	level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
 }
