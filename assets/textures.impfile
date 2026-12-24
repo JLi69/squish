@@ -136,3 +136,9 @@
 	"path" = "assets/textures/cutscene/escape_pod.png";
 	"flip" = "true";
 }
+
+"title" {
+	"target" = "texture2d";
+	"path" = "assets/textures/ui/squish_title.png";
+	"flip" = "true";
+}

@@ -30,3 +30,9 @@
 	"pitch" = "1.0";
 	"gain" = "1.0";
 }
+
+"click" {
+	"path" = "assets/sfx/click.wav";
+	"pitch" = "1.0";
+	"gain" = "1.0";
+}

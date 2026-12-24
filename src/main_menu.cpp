@@ -13,6 +13,9 @@ struct MenuElement {
 
 typedef std::vector<MenuElement> Menu;
 
+const glm::vec2 TITLE_SCALE = glm::vec2(224.0f, 116.0f) * 2.0f;
+const glm::vec2 TITLE_OFFSET = glm::vec2(TITLE_SCALE.x / 2.0f, -TITLE_SCALE.y / 2.0f + 28.0f);
+
 static void displayMenu(
 	const Menu &menu,
 	Game &game,
@@ -29,9 +32,11 @@ static void displayMenu(
 	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
 	const float PADDING = 16.0f * zoomValue;
 	const float ICON_SZ = 48.0f * zoomValue;
-	if(nk_begin(ctx, "menu", nk_rect(ICON_SZ + PADDING, PADDING, w, h), NK_WINDOW_NO_SCROLLBAR)) {
+	float x = ICON_SZ + PADDING;
+	float y = (TITLE_SCALE.y - (TITLE_OFFSET.y + TITLE_SCALE.y / 2.0f)) * zoomValue;
+	if(nk_begin(ctx, "menu", nk_rect(x, y, w, h), NK_WINDOW_NO_SCROLLBAR)) {
 		gui::setLargeFont(ctx, zoom);
-		nk_layout_row_static(ctx, 48.0f * zoomValue, float(w), 1);
+		nk_layout_row_static(ctx, 32.0f * zoomValue, float(w), 1);
 		int index = 0;
 		for(const auto &element : menu) {
 			std::string text = element.text;
@@ -90,6 +95,22 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 	game.hud.selectedItem = 0;
 
 	Menu menu = createMenu();
+
+	struct {
+		float scale = 64.0f;
+		float scaleSpeed = 160.0f;
+		float rotation = 0.0f;
+		float rotationSpeed = 4.0f;
+		glm::vec2 squishyScale = glm::vec2(1.0f);
+		glm::vec2 squishyDelta = glm::vec2(0.05f, -0.05f);
+	} titleAnimation;
+	constexpr float ROTATION_LIMIT = 5.0f;
+	constexpr float SQUISHY_LIMIT = 1.07f;
+
+	if(rand() % 2 == 0)
+		titleAnimation.rotationSpeed *= -1.0f;
+	if(rand() % 2 == 0)
+		titleAnimation.squishyDelta *= -1.0f;
 	
 	float dt = 0.0f;
 	while(!glfwWindowShouldClose(window) && action.empty()) {	
@@ -98,10 +119,14 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 		game.updateHud(dt);
 
 		// Change the selected item
-		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED)
+		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED) {
 			game.hud.selectedItem--;
-		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED)
+			SNDSRC->playid("click");
+		}
+		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED) {
 			game.hud.selectedItem++;
+			SNDSRC->playid("click");
+		}
 		if(game.hud.selectedItem < 0)
 			game.hud.selectedItem = menu.size() - 1;
 		else if(game.hud.selectedItem >= menu.size())
@@ -109,8 +134,31 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 
 		if((getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED ||
 			getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED)
-			&& game.hud.getTransition() >= 0.99f)
+			&& game.hud.getTransition() >= 0.99f) {
 			action = menu.at(game.hud.selectedItem).action;
+			SNDSRC->playid("splat");
+		}
+
+		if(game.hud.getTransition() >= 0.99f && titleAnimation.scale > 1.0f) {
+			titleAnimation.scaleSpeed -= titleAnimation.scaleSpeed * dt;
+			titleAnimation.scaleSpeed = std::max(titleAnimation.scaleSpeed, 32.0f);
+			titleAnimation.scale = std::max(1.0f, titleAnimation.scale - dt * titleAnimation.scaleSpeed);
+			if(titleAnimation.scale <= 1.0f)
+				SNDSRC->playid("splat");
+		}
+		else {
+			titleAnimation.rotation += titleAnimation.rotationSpeed * dt;
+			if(titleAnimation.rotation > ROTATION_LIMIT && titleAnimation.rotationSpeed > 0.0f)
+				titleAnimation.rotationSpeed *= -1.0f;
+			else if(titleAnimation.rotation < -ROTATION_LIMIT && titleAnimation.rotationSpeed < 0.0f)
+				titleAnimation.rotationSpeed *= -1.0f;
+
+			titleAnimation.squishyScale += titleAnimation.squishyDelta * dt;
+			if(titleAnimation.squishyScale.x > SQUISHY_LIMIT && titleAnimation.squishyDelta.x > 0.0f)
+				titleAnimation.squishyDelta *= -1.0f;
+			else if(titleAnimation.squishyScale.y > SQUISHY_LIMIT && titleAnimation.squishyDelta.y > 0.0f)
+				titleAnimation.squishyDelta *= -1.0f;
+		}
 
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
@@ -118,9 +166,18 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 		glm::mat4 camMat = camera.getMat();
 		glm::mat4 windowMat = calculateWindowMat(w, h, DEFAULT_ZOOM);
 		glm::mat4 windowCamMat = windowMat * camMat;
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);	
+		float zoom = gui::getUiZoomValue(w, h);
 		setupShaderCam("tile_shader", w, h, DEFAULT_ZOOM, camMat);
 		displayLevel(game.getTileVaos(), windowCamMat);
+		
+		Transform titleTransform = Transform(
+			gui::getTopLeft(w, h) + TITLE_OFFSET * titleAnimation.scale,
+			TITLE_SCALE * titleAnimation.scale * titleAnimation.squishyScale,
+			titleAnimation.rotation
+		);	
+		setupShaderForUi("flat_sprite_shader", w, h, zoom);
+		displayIcon("title", titleTransform);
 
 		nk_glfw3_new_frame(glfw);
 		displayMenu(menu, game, ctx, glfw, w, h);
