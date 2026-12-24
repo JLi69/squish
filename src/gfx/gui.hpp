@@ -4,6 +4,7 @@
 #include <string>
 #include <glm/glm.hpp>
 #include "display.hpp"
+#include <functional>
 
 namespace gui {
 	enum UiZoom {
@@ -14,16 +15,16 @@ namespace gui {
 	};
 
 	const nk_style_item TRANSPARENT = nk_style_item_color(nk_rgba(0, 0, 0, 0));
-
 	void setTitleFont(nk_context *ctx, UiZoom zoom);
 	void setLargeFont(nk_context *ctx, UiZoom zoom);
 	void setRegularFont(nk_context *ctx, UiZoom zoom);
 	void setSmallFont(nk_context *ctx, UiZoom zoom);
 	UiZoom getUiZoom(int w, int h);
+	float getUiZoomValue(UiZoom zoom);
 	float getUiZoomValue(int w, int h);
 
-	void displayPauseMenu(nk_context *ctx, int w, int h);
-	void displayGameOver(nk_context *ctx, int w, int h);
+	void displayPauseMenu(nk_context *ctx, int w, int h, int selected);
+	void displayGameOver(nk_context *ctx, int w, int h, int selected);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 	void displayControls(nk_context *ctx, int w, int h);
 	void displayTransition(nk_context * ctx, int w, int h, float transition);
@@ -41,4 +42,46 @@ namespace gui {
 	// Positions/sizes of GUI elements
 	Transform getGooBarTransform(int w, int h);
 	struct nk_vec2 screenPosToNk(glm::vec2 pos);
+
+	struct MenuElement {
+		std::string text, action;
+	};
+	
+	typedef std::vector<MenuElement> Menu;
+
+	Menu generatePauseMenu();
+
+	// Returns a pair,
+	// the index of the element selected
+	// and any action taken with the menu
+	std::pair<int, std::string> interactWithMenu(const Menu &menu, int selected);
+	void displayMenu(
+		nk_context *ctx, 
+		const Menu &menu, 
+		int selected, 
+		struct nk_rect rect,
+		nk_flags align,
+		nk_flags flags,
+		UiZoom zoom,
+		const char *const selectedFormat
+	);
+
+	struct ConfirmationMenu {
+		enum ConfirmAction {
+			YES,
+			NO,
+			WAIT
+		};
+		std::function<void()> confirmAction;
+		std::function<void()> denyAction;
+		std::string confirmationPrompt = "";
+		int selected = 0;
+		bool visible = false;
+		Menu menu;
+		void show(const std::string &prompt);
+		static bool canEnd(ConfirmAction action);
+		void end(ConfirmAction action);
+		ConfirmAction interact();
+		void display(nk_context *ctx, int w, int h) const;
+	};
 }

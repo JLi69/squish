@@ -5,17 +5,11 @@
 #include "gui.hpp"
 #include "game_screens.hpp"
 
-struct MenuElement {
-	std::string text, action;
-};
-
-typedef std::vector<MenuElement> Menu;
-
 const glm::vec2 TITLE_SCALE = glm::vec2(224.0f, 116.0f) * 2.0f;
 const glm::vec2 TITLE_OFFSET = glm::vec2(TITLE_SCALE.x / 2.0f, -TITLE_SCALE.y / 2.0f + 28.0f);
 
-static void displayMenu(
-	const Menu &menu,
+static void displayMainMenu(
+	const gui::Menu &menu,
 	Game &game,
 	nk_context *ctx,
 	nk_glfw *glfw,
@@ -27,30 +21,13 @@ static void displayMenu(
 	float zoomValue = gui::getUiZoomValue(w, h);
 
 	// Display the main menu
-	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
 	const float PADDING = 16.0f * zoomValue;
 	const float ICON_SZ = 48.0f * zoomValue;
 	float x = ICON_SZ + PADDING;
 	float y = (TITLE_SCALE.y - (TITLE_OFFSET.y + TITLE_SCALE.y / 2.0f)) * zoomValue;
-	if(nk_begin(ctx, "menu", nk_rect(x, y, w, h), NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {
-		gui::setLargeFont(ctx, zoom);
-		nk_layout_row_static(ctx, 32.0f * zoomValue, float(w), 1);
-		int index = 0;
-		for(const auto &element : menu) {
-			std::string text = element.text;
-			if(index == game.hud.selectedItem) {
-				ctx->style.text.color = nk_rgb(255, 255, 0);
-				text = "> " + text;
-			}
-			else
-				ctx->style.text.color = nk_rgb(255, 255, 255);
-			nk_label(ctx, text.c_str(), NK_TEXT_ALIGN_LEFT | NK_TEXT_ALIGN_TOP);
-			index++;
-		}
-		FONTS->popFont(ctx);
-	}
-	nk_end(ctx);
-	nk_style_pop_style_item(ctx);
+	struct nk_rect rect = nk_rect(x, y, w, h);
+	gui::displayMenu(ctx, menu, game.hud.selectedItem, rect, 
+		NK_TEXT_ALIGN_LEFT, NK_WINDOW_BACKGROUND, zoom, "> %s");
 
 	// Info text
 	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
@@ -73,7 +50,7 @@ static void displayMenu(
 	gui::displayTransition(ctx, w, h, game.hud.getTransition());
 }
 
-static Menu createMenu() {
+static gui::Menu createMenu() {
 	return {
 		{ .text = gui::getText("menu_play"), .action = "play" },
 		{ .text = gui::getText("menu_settings"), .action = "" },
@@ -92,7 +69,7 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 	game.hud.setTransition(1.0f);
 	game.hud.selectedItem = 0;
 
-	Menu menu = createMenu();
+	gui::Menu menu = createMenu();
 
 	struct {
 		float scale = 64.0f;
@@ -117,25 +94,17 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 		game.updateHud(dt);
 
 		// Change the selected item
-		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED) {
-			game.hud.selectedItem--;
+		auto menuInteraction = gui::interactWithMenu(menu, game.hud.selectedItem);
+		int newSelected = menuInteraction.first;
+		if(game.hud.getTransition() >= 0.99f)
+			action = menuInteraction.second;
+		if(newSelected != game.hud.selectedItem) {
 			SNDSRC->playid("click");
+			game.hud.selectedItem = newSelected;
 		}
-		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED) {
-			game.hud.selectedItem++;
-			SNDSRC->playid("click");
-		}
-		if(game.hud.selectedItem < 0)
-			game.hud.selectedItem = menu.size() - 1;
-		else if(game.hud.selectedItem >= menu.size())
-			game.hud.selectedItem = 0;
 
-		if((getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED ||
-			getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED)
-			&& game.hud.getTransition() >= 0.99f) {
-			action = menu.at(game.hud.selectedItem).action;
+		if(!action.empty())
 			SNDSRC->playid("splat");
-		}
 
 		if(game.hud.getTransition() >= 0.25f && titleAnimation.scale > 1.0f) {
 			titleAnimation.scaleSpeed -= titleAnimation.scaleSpeed * dt;
@@ -179,7 +148,7 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 		displayIcon("title", titleTransform);
 
 		nk_glfw3_new_frame(glfw);
-		displayMenu(menu, game, ctx, glfw, w, h);
+		displayMainMenu(menu, game, ctx, glfw, w, h);
 		nk_glfw3_render(glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);	

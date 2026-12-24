@@ -8,6 +8,7 @@
 #include "generate_level.hpp"
 #include "player.hpp"
 #include "particles.hpp"
+#include "gui.hpp"
 
 const int MAX_PLAYER_DIST_DEPTH = 16;
 
@@ -59,6 +60,7 @@ class Game {
 	void setInteractText();
 public:
 	HudData hud;
+	gui::ConfirmationMenu confirmMenu;
 
 	Level &getLevel();
 	Player &getPlayer();

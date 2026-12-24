@@ -2,6 +2,7 @@
 #include "app.hpp"
 #include "bomb.hpp"
 #include "audio.hpp"
+#include "gui.hpp"
 
 // Remove nullptr instances from a vector of unique_ptrs, stop when maxRemove
 // items are removed. However, if maxRemove is negative, remove all nullptr
@@ -210,10 +211,18 @@ void Game::updateParticles(float dt) {
 }
 
 void Game::update(float dt) {
+	if(confirmMenu.visible) {
+		gui::ConfirmationMenu::ConfirmAction action = confirmMenu.interact();
+		if(gui::ConfirmationMenu::canEnd(action))
+			confirmMenu.end(action);
+		return;
+	}
+
 	setInteractText();
 
 	// Pause the game
 	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED) {
+		hud.selectedItem = 0;
 		// Do not pause the game if the player is dead
 		if(paused || !player.isDead()) {
 			paused = !paused;
@@ -228,8 +237,32 @@ void Game::update(float dt) {
 	glm::vec3 playerListenPos = glm::vec3(player.getDisplayPos(), 0.0f);
 	audio::updateListener(playerListenPos, glm::vec3(0.0f));
 
-	if(paused)
+	if(paused) {
+		gui::Menu pauseMenu = gui::generatePauseMenu();
+		auto menuInteraction = gui::interactWithMenu(pauseMenu, hud.selectedItem);
+		int newSelected = menuInteraction.first;
+		std::string action = menuInteraction.second;
+		if(hud.selectedItem != newSelected) {
+			hud.selectedItem = newSelected;
+			SNDSRC->playid("click");
+		}
+		if(!action.empty())
+			SNDSRC->playid("click");
+		if(action == "resume")
+			paused = false;
+		else if(action == "end_run") {
+			// Kill the player
+			confirmMenu.show(gui::getText("end_run_confirm"));
+			confirmMenu.confirmAction = [this]() {
+				player.damage(player.getHealth());
+				paused = false;
+				hud.selectedItem = 0;
+				player.explode(particles);
+			};
+			confirmMenu.denyAction = []() {};
+		}
 		return;
+	}
 
 	processInput();	
 
@@ -257,6 +290,8 @@ void Game::update(float dt) {
 	cleanupList(particles);
 
 	// The player just died
-	if(!playerCurrentlyDead && player.isDead())
+	if(!playerCurrentlyDead && player.isDead()) {
+		hud.selectedItem = 0;
 		player.explode(particles);
+	}
 }

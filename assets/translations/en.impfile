@@ -1,5 +1,8 @@
 "pause_screen" {
 	"pause_title" = "PAUSED";
+	"resume_game" = "Resume Game";
+	"end_run" = "End Run";
+	"end_run_confirm" = "Are you sure? All progress will be lost.";
 }
 
 "game_over" {
@@ -33,4 +36,9 @@
 	"credits_title" = "> CREDITS";
 	"exit_credits" = "Press (Z)/(Enter) to exit.";
 	"scroll_credits" = "Up/down arrow keys to scroll.";
+}
+
+"confirm" {
+	"confirm_yes" = "Yes";
+	"confirm_no" = "No";
 }

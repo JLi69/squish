@@ -74,14 +74,15 @@ namespace gui {
 		}
 	}
 
-	void displayPauseMenu(nk_context *ctx, int w, int h) {
+	void displayPauseMenu(nk_context *ctx, int w, int h, int selected) {
 		nk_style* s = &ctx->style;
 		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
 
 		const nk_style_item background = nk_style_item_color(nk_rgba(50, 50, 50, 180));
 		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
-		nk_begin(ctx, "pause_background", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR);
+		nk_begin(ctx, "pause_background", nk_rect(0, 0, w, h), 
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND);
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 
@@ -105,10 +106,15 @@ namespace gui {
 			FONTS->popFont(ctx);
 		}
 		nk_end(ctx);
-		nk_style_pop_style_item(ctx);	
+		nk_style_pop_style_item(ctx);
+
+		struct nk_rect menuRect = nk_rect(0, float(h) * 0.5f, w, float(h) * 0.5f);
+		Menu pauseMenu = generatePauseMenu();
+		displayMenu(ctx, pauseMenu, selected, menuRect,
+			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
 	}
 
-	void displayGameOver(nk_context *ctx, int w, int h) {
+	void displayGameOver(nk_context *ctx, int w, int h, int selected) {
 		nk_style* s = &ctx->style;
 		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
@@ -271,8 +277,8 @@ namespace gui {
 		return NORMAL;
 	}
 
-	float getUiZoomValue(int w, int h) {
-		switch(getUiZoom(w, h)) {
+	float getUiZoomValue(UiZoom zoom) {
+		switch(zoom) {
 		case VERY_SMALL:
 			return 0.4f;
 		case SMALL:
@@ -284,6 +290,10 @@ namespace gui {
 		}
 
 		return 1.0f;
+	}
+
+	float getUiZoomValue(int w, int h) {
+		return getUiZoomValue(getUiZoom(w, h));
 	}
 
 	bool loadTranslation(const char *path) {
@@ -323,5 +333,143 @@ namespace gui {
 		glm::vec2 offset = glm::vec2(0.0f, gooBarHeight / 2.0f) / zoom 
 			+ glm::vec2(0.0f, 20.0f) * zoom;
 		return Transform(gui::getBottom(w, h) + offset, size);
+	}
+
+	Menu generatePauseMenu() {
+		return {
+			{ .text = getText("resume_game"), .action = "resume" },
+			{ .text = getText("menu_settings"), .action = "settings" },
+			{ .text = getText("end_run"), .action = "end_run" },
+		};
+	}
+
+	std::pair<int, std::string> interactWithMenu(const Menu &menu, int selected) {
+		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED)
+			selected--;
+		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED)
+			selected++;
+		if(selected < 0)
+			selected = menu.size() - 1;
+		else if(selected >= menu.size())
+			selected = 0;
+
+		std::string action = "";
+		if((getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED ||
+			getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED))
+			action = menu.at(selected).action;
+		return { selected, action };
+	}
+
+	void displayMenu(
+		nk_context *ctx,
+		const Menu &menu,
+		int selected,
+		struct nk_rect rect,
+		nk_flags align,
+		nk_flags flags,
+		UiZoom zoom,
+		const char *const selectedFormat
+	) {
+		float zoomValue = getUiZoomValue(zoom);
+		nk_style* s = &ctx->style;
+		nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
+		const float PADDING = 16.0f * zoomValue;
+		const float ICON_SZ = 48.0f * zoomValue;
+		if(nk_begin(ctx, "menu", rect, NK_WINDOW_NO_SCROLLBAR | flags)) {
+			gui::setLargeFont(ctx, zoom);
+			nk_layout_row_static(ctx, 32.0f * zoomValue, rect.w, 1);
+			int index = 0;
+			for(const auto &element : menu) {
+				std::string text = element.text;
+				if(index == selected) {
+					char selectedText[256];
+					snprintf(selectedText, 255, selectedFormat, text.c_str());
+					ctx->style.text.color = nk_rgb(255, 255, 0);
+					nk_label(ctx, selectedText, align);
+				}
+				else {
+					ctx->style.text.color = nk_rgb(255, 255, 255);
+					nk_label(ctx, text.c_str(), align);
+				}
+				index++;
+			}
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
+	void ConfirmationMenu::show(const std::string &prompt) {
+		menu = {
+			{ .text = getText("confirm_no"), .action = "no" },
+			{ .text = getText("confirm_yes"), .action = "yes" },
+		};
+		confirmationPrompt = prompt;
+		visible = true;
+		selected = 0;
+	}
+
+	bool ConfirmationMenu::canEnd(ConfirmAction action) {
+		return action != WAIT;
+	}
+
+	void ConfirmationMenu::end(ConfirmAction action) {
+		switch(action) {
+		case YES:
+			confirmAction();
+			break;
+		case NO:
+			denyAction();
+			break;
+		default:
+			break;
+		}
+		visible = false;
+	}
+
+	ConfirmationMenu::ConfirmAction ConfirmationMenu::interact() {
+		if(!visible)
+			return WAIT;
+		if(isPressed(getKeyInputState(GLFW_KEY_ESCAPE))) {
+			visible = false;
+			return WAIT;
+		}
+		auto menuInteraction = interactWithMenu(menu, selected);
+		selected = menuInteraction.first;
+		std::string menuAction = menuInteraction.second;
+		if(menuAction == "yes")
+			return YES;
+		else if(menuAction == "no")
+			return NO;
+		return WAIT;
+	}
+
+	void ConfirmationMenu::display(nk_context *ctx, int w, int h) const {
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+
+		// Background
+		const nk_style_item background = nk_style_item_color(nk_rgba(50, 50, 50, 180));
+		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
+		nk_begin(ctx, "confirm_background", nk_rect(0, 0, w, h), 
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND);
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+
+		// Prompt
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		if(nk_begin(ctx, "confirm_prompt", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {		
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setLargeFont(ctx, zoom);
+			nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
+			nk_label(ctx, confirmationPrompt.c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+
+		struct nk_rect menuRect = nk_rect(0, float(h) * 0.5f, w, float(h) * 0.5f);
+		displayMenu(ctx, menu, selected, menuRect,
+			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
 	}
 }

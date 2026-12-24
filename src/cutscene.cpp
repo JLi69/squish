@@ -438,7 +438,7 @@ static void displaySkipText(nk_context *ctx, nk_glfw *glfw, int w, int h) {
 		gui::UiZoom zoom = gui::getUiZoom(w, h);
 		ctx->style.text.color = nk_rgb(255, 255, 255);
 		gui::setRegularFont(ctx, zoom);
-		nk_layout_row_static(ctx, height, width, 1);
+		nk_layout_row_static(ctx, height - PADDING / 2.0f, width, 1);
 		nk_label(ctx, gui::getText("skip").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_RIGHT);
 		FONTS->popFont(ctx);
 	}

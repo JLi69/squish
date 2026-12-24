@@ -155,10 +155,12 @@ void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		gui::displayControls(ctx, w, h);
 	}
 
-	if(game.getPaused())
-		gui::displayPauseMenu(ctx, w, h);
+	if(game.confirmMenu.visible)
+		game.confirmMenu.display(ctx, w, h);
+	else if(game.getPaused())
+		gui::displayPauseMenu(ctx, w, h, game.hud.selectedItem);
 	else if(playerDeathTime > GAME_OVER_DELAY)
-		gui::displayGameOver(ctx, w, h);
+		gui::displayGameOver(ctx, w, h, game.hud.selectedItem);
 
 	if(game.getPlayer().isDead()) {
 		if(playerDeathTime + dt > GAME_OVER_DELAY && playerDeathTime <= GAME_OVER_DELAY) {
