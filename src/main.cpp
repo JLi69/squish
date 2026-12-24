@@ -13,6 +13,13 @@
 #include "gui.hpp"
 #include "game_screens.hpp"
 
+enum EndScreenAction {
+	QUICK_RESTART,
+	LOBBY,
+	GO_TO_MAIN_MENU,
+	NONE
+};
+
 void hud(Game &game, int w, int h) {
 	const Player &player = game.getPlayer();
 	float currentTime = game.getTime();
@@ -143,7 +150,7 @@ void display(Game &game, int w, int h) {
 	}
 }
 
-void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
+EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	static float currentTime = 0.0f;
 	static float playerDeathTime = 0.0f;
 	const float GAME_OVER_DELAY = 1.0f;
@@ -155,12 +162,36 @@ void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		gui::displayControls(ctx, w, h);
 	}
 
+	EndScreenAction endScreenAction = NONE;
+
 	if(game.confirmMenu.visible)
 		game.confirmMenu.display(ctx, w, h);
 	else if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h, game.hud.selectedItem);
-	else if(playerDeathTime > GAME_OVER_DELAY)
+	else if(playerDeathTime > GAME_OVER_DELAY) {
 		gui::displayGameOver(ctx, w, h, game.hud.selectedItem);
+		// Interact with the game over menu
+		const gui::Menu gameOverMenu = gui::generateGameOverMenu();
+		auto menuInteraction = gui::interactWithMenu(gameOverMenu, game.hud.selectedItem);
+		int newSelected = menuInteraction.first;
+		std::string action = menuInteraction.second;
+		if(newSelected != game.hud.selectedItem) {
+			SNDSRC->playid("click");
+			game.hud.selectedItem = newSelected;
+		}
+
+		if(!action.empty()) {
+			SNDSRC->playid("click");
+			playerDeathTime = 0.0f;
+		}
+
+		if(action == "main_menu")
+			endScreenAction = GO_TO_MAIN_MENU;
+		else if(action == "quick_restart")
+			endScreenAction = QUICK_RESTART;
+		else if(action == "escape_pod")
+			endScreenAction = LOBBY;
+	}
 
 	if(game.getPlayer().isDead()) {
 		if(playerDeathTime + dt > GAME_OVER_DELAY && playerDeathTime <= GAME_OVER_DELAY) {
@@ -171,6 +202,8 @@ void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	}
 
 	gui::displayTransition(ctx, w, h, game.hud.getTransition());
+
+	return endScreenAction;
 }
 
 void initShaderUniforms() {
@@ -180,12 +213,13 @@ void initShaderUniforms() {
 	flatSpriteShader.uniformInt("colorTex", 1);
 }
 
-void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
+EndScreenAction runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 	game.hud.setTransition(0.7f);
 
+	EndScreenAction endScreenAction = NONE;
 	float dt = 0.0f;
 	// Main loop
-	while(!glfwWindowShouldClose(window)) {
+	while(!glfwWindowShouldClose(window) && endScreenAction == NONE) {
 		float begin = glfwGetTime();
 
 		game.update(dt);
@@ -197,7 +231,7 @@ void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 		nk_glfw3_new_frame(glfw);
 		display(game, w, h);
 		hud(game, w, h);
-		displayNkGui(game, ctx, w, h);
+		endScreenAction = displayNkGui(game, ctx, w, h);
 		nk_glfw3_render(glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);	
@@ -214,6 +248,7 @@ void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 	}
 
 	game.clearVaos();
+	return endScreenAction;
 }
 
 int main(int argc, char *argv[]) {
@@ -269,14 +304,27 @@ int main(int argc, char *argv[]) {
 		currentScreen = GAME;
 	while(!glfwWindowShouldClose(window)) {
 		std::string action = "";
+		EndScreenAction endScreenAction;
 		switch(currentScreen) {
 		case GAME:
-			runGame(window, game, ctx, &glfw);
+			endScreenAction = runGame(window, game, ctx, &glfw);
+			switch(endScreenAction) {
+			case GO_TO_MAIN_MENU:
+				currentScreen = MAIN_MENU;
+				break;
+			case LOBBY: // Fall through (TODO)
+			case QUICK_RESTART: // Fall through
+			default:
+				game.restart();
+				game.initCaveLevel();
+				break;
+			}
 			break;
 		case MAIN_MENU:
 			action = mainMenu(window, game, ctx, &glfw);
 			if(action == "play") {
 				currentScreen = GAME;
+				game.restart();
 				game.initCaveLevel();
 			}
 			else if(action == "credits")

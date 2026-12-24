@@ -50,6 +50,7 @@ namespace gui {
 	typedef std::vector<MenuElement> Menu;
 
 	Menu generatePauseMenu();
+	Menu generateGameOverMenu();
 
 	// Returns a pair,
 	// the index of the element selected

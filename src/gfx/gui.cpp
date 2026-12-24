@@ -139,6 +139,11 @@ namespace gui {
 
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
+
+		struct nk_rect menuRect = nk_rect(0, float(h) * 0.5f, w, float(h) * 0.5f);
+		Menu gameOverMenu = generateGameOverMenu();
+		displayMenu(ctx, gameOverMenu, selected, menuRect,
+			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
 	}
 
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text) {
@@ -343,6 +348,14 @@ namespace gui {
 		};
 	}
 
+	Menu generateGameOverMenu() {
+		return {
+			{ .text = getText("quick_restart"), .action = "quick_restart" },
+			{ .text = getText("escape_pod"), .action = "escape_pod" },
+			{ .text = getText("game_over_main_menu"), .action = "main_menu" },
+		};
+	}
+
 	std::pair<int, std::string> interactWithMenu(const Menu &menu, int selected) {
 		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED)
 			selected--;
@@ -384,7 +397,7 @@ namespace gui {
 				if(index == selected) {
 					char selectedText[256];
 					snprintf(selectedText, 255, selectedFormat, text.c_str());
-					ctx->style.text.color = nk_rgb(255, 255, 0);
+					ctx->style.text.color = nk_rgb(96, 212, 36);
 					nk_label(ctx, selectedText, align);
 				}
 				else {

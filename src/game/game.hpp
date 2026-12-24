@@ -62,6 +62,8 @@ public:
 	HudData hud;
 	gui::ConfirmationMenu confirmMenu;
 
+	void restart();
+
 	Level &getLevel();
 	Player &getPlayer();
 	const TileVaos &getTileVaos() const;

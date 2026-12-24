@@ -5,12 +5,37 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <random>
 
+void Game::restart() {
+	player = Player(0, 0);
+	paused = false;
+	clearVaos();
+	hud = HudData();
+	interactText = "";
+
+	// Clear the enemies
+	for(auto &enemy : enemies)
+		enemy.reset();
+	enemies.clear();
+	// Clear all particles
+	for(auto &particle : particles)
+		particle.reset();
+	particles.clear();
+
+	// Reset the camera position
+	camera.pos = player.getDisplayPos();
+}
+
 void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
 	level = genLevel.level;
+	// Clear the enemies
 	for(auto &enemy : enemies)
 		enemy.reset();
 	enemies.clear();
 	enemies = std::move(genLevel.enemies);
+	// Clear all particles
+	for(auto &particle : particles)
+		particle.reset();
+	particles.clear();
 	level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
 }
 
@@ -38,14 +63,12 @@ Player &Game::getPlayer() {
 }
 
 void Game::initTestLevel() {
-	player = Player(0, 0);
 	GeneratedLevel genLevel = genTestLevel();
 	loadFromGeneratedLevel(genLevel);
 	tileVaos = getTileMapVaos(level);
 }
 
 void Game::initCaveLevel() {
-	player = Player(0, 0);
 	std::random_device rd;
 	unsigned int seed = rd();
 	std::mt19937 levelGenRand;

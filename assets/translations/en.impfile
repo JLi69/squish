@@ -7,6 +7,9 @@
 
 "game_over" {
 	"game_over" = "SLIMED";
+	"quick_restart" = "Quick Restart";
+	"escape_pod" = "Return to Escape Pod";
+	"game_over_main_menu" = "Main Menu";
 }
 
 "interact_text" {
