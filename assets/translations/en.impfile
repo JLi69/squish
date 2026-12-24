@@ -22,5 +22,9 @@
 
 "main_menu" {
 	"menu_play" = "Play";
+	"menu_settings" = "Settings";
+	"menu_credits" = "Credits";
 	"menu_quit" = "Quit";
+	"menu_instructions" = "Up/down arrow keys to navigate menu, (Z)/(Enter) to interact.";
+	"copyright" = "(c) NullptrError, some rights reserved (License: GPLv3.0)";
 }

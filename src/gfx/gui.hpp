@@ -26,6 +26,7 @@ namespace gui {
 	void displayGameOver(nk_context *ctx, int w, int h);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 	void displayControls(nk_context *ctx, int w, int h);
+	void displayTransition(nk_context * ctx, int w, int h, float transition);
 
 	void displayHearts(int w, int h, int health, int maxHealth, float currentTime);
 	void displayGooBar(int w, int h, float gooBarProgress, float currentTime);

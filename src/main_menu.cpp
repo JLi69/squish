@@ -28,7 +28,8 @@ static void displayMenu(
 	// Display the main menu
 	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
 	const float PADDING = 16.0f * zoomValue;
-	if(nk_begin(ctx, "menu", nk_rect(PADDING, PADDING, w, h), NK_WINDOW_NO_SCROLLBAR)) {
+	const float ICON_SZ = 48.0f * zoomValue;
+	if(nk_begin(ctx, "menu", nk_rect(ICON_SZ + PADDING, PADDING, w, h), NK_WINDOW_NO_SCROLLBAR)) {
 		gui::setLargeFont(ctx, zoom);
 		nk_layout_row_static(ctx, 48.0f * zoomValue, float(w), 1);
 		int index = 0;
@@ -48,18 +49,32 @@ static void displayMenu(
 	nk_end(ctx);
 	nk_style_pop_style_item(ctx);
 
-	// Transition rectangle
-	int alpha = int((1.0f - game.hud.getTransition()) * 255.0f);
-	nk_style_item background = nk_style_item_color(nk_rgba(0, 0, 0, alpha));
-	nk_style_push_style_item(ctx, &s->window.fixed_background, background);
-	nk_begin(ctx, "transition", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR);
+	// Info text
+	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
+	float width = w - 2.0f * PADDING, height = h - 2.0f * PADDING;
+	if(nk_begin(ctx, "info", nk_rect(PADDING, PADDING, width, height), NK_WINDOW_NO_SCROLLBAR)) {
+		ctx->style.text.color = nk_rgb(255, 255, 255);
+		gui::setSmallFont(ctx, zoom);
+		float rowHeight = 16.0f * zoomValue;
+		nk_layout_row_static(ctx, height - 3.5f * rowHeight, width - PADDING, 1);
+		nk_label(ctx, "", NK_TEXT_ALIGN_RIGHT | NK_TEXT_ALIGN_BOTTOM);
+		nk_layout_row_static(ctx, rowHeight, width - PADDING, 1);
+		nk_label(ctx, gui::getText("menu_instructions").c_str(), NK_TEXT_ALIGN_RIGHT | NK_TEXT_ALIGN_BOTTOM);
+		nk_label(ctx, gui::getText("copyright").c_str(), NK_TEXT_ALIGN_RIGHT | NK_TEXT_ALIGN_BOTTOM);
+		FONTS->popFont(ctx);
+	}
 	nk_end(ctx);
 	nk_style_pop_style_item(ctx);
+
+	// Transition rectangle
+	gui::displayTransition(ctx, w, h, game.hud.getTransition());
 }
 
 static Menu createMenu() {
 	return {
 		{ .text = gui::getText("menu_play"), .action = "play" },
+		{ .text = gui::getText("menu_settings"), .action = "" },
+		{ .text = gui::getText("menu_credits"), .action = "" },
 		{ .text = gui::getText("menu_quit"), .action = "quit" }
 	};
 }
@@ -84,9 +99,9 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 
 		// Change the selected item
 		if(getKeyInputState(GLFW_KEY_UP) == JUST_PRESSED)
-			game.hud.selectedItem++;
-		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED)
 			game.hud.selectedItem--;
+		if(getKeyInputState(GLFW_KEY_DOWN) == JUST_PRESSED)
+			game.hud.selectedItem++;
 		if(game.hud.selectedItem < 0)
 			game.hud.selectedItem = menu.size() - 1;
 		else if(game.hud.selectedItem >= menu.size())

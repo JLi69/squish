@@ -185,6 +185,16 @@ namespace gui {
 		nk_style_pop_style_item(ctx);
 	}
 
+	void displayTransition(nk_context * ctx, int w, int h, float transition) {	
+		nk_style* s = &ctx->style;
+		int alpha = int((1.0f - transition) * 255.0f);
+		nk_style_item background = nk_style_item_color(nk_rgba(0, 0, 0, alpha));
+		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
+		nk_begin(ctx, "transition", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR);
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
 	void displayHearts(int w, int h, int health, int maxHealth, float currentTime) {
 		if(health <= 0)
 			return;

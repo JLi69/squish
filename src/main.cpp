@@ -173,6 +173,8 @@ void displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		}
 		playerDeathTime += dt;
 	}
+
+	gui::displayTransition(ctx, w, h, game.hud.getTransition());
 }
 
 void initShaderUniforms() {
@@ -183,6 +185,8 @@ void initShaderUniforms() {
 }
 
 void runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
+	game.hud.setTransition(0.7f);
+
 	float dt = 0.0f;
 	// Main loop
 	while(!glfwWindowShouldClose(window)) {
