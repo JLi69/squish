@@ -6,6 +6,11 @@
 #include <random>
 
 void Game::restart() {
+	std::random_device rd;
+	unsigned int seed = rd();
+	levelGenRand.seed(seed);
+	fprintf(stderr, "Seed: %u.\n", seed);
+
 	player = Player(0, 0);
 	paused = false;
 	clearVaos();
@@ -68,12 +73,7 @@ void Game::initTestLevel() {
 	tileVaos = getTileMapVaos(level);
 }
 
-void Game::initCaveLevel() {
-	std::random_device rd;
-	unsigned int seed = rd();
-	std::mt19937 levelGenRand;
-	levelGenRand.seed(seed);
-	fprintf(stderr, "Generating cave level with seed: %u.\n", seed);
+void Game::initCaveLevel() {	
 	GeneratedLevel genLevel = genCaveLevel(levelGenRand);
 	loadFromGeneratedLevel(genLevel);
 	tileVaos = getTileMapVaos(level);

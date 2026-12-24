@@ -74,7 +74,8 @@ static std::vector<std::string> loadCredits(const char *path) {
 }
 
 void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
-	// Generate a random cave level as the background
+	// Generate a random cave level as the background	
+	game.restart();
 	game.initCaveLevel();
 	
 	Camera2D camera;

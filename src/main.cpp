@@ -287,6 +287,7 @@ int main(int argc, char *argv[]) {
 		fprintf(stderr, "ERROR: Failed to load translation file.\n");
 
 	Game game = Game();
+	game.restart();
 	if(useTestLevel) {
 		game.initTestLevel();
 		game.getPlayer().setGooBarValue(1.0f);

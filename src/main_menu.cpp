@@ -63,7 +63,8 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 	std::string action = "";
 
 	audio::updateListener(glm::vec3(0.0f), glm::vec3(0.0f));
-	// Generate a random cave level as the background
+	// Generate a random cave level as the background	
+	game.restart();
 	game.initCaveLevel();
 	Camera2D camera;
 	game.hud.setTransition(1.0f);
