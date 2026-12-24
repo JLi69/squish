@@ -23,6 +23,7 @@ constexpr float SCALE = 1.0f / 20.0f;
 constexpr float ESCAPE_POD_LAUNCH_TIME = 0.2f;
 constexpr float INITIAL_ESCAPE_POD_SPEED = 10.0f;
 constexpr float FADE_IN_TIME = 4.0f;
+constexpr float BLACK_SCREEN_TIME = 1.5f;
 const glm::vec2 SPACESHIP_DIR = getDir(ROTATION + 90.0f);
 const glm::vec2 SPACESHIP_START = -SPACESHIP_DIR * 10.0f;
 const glm::vec2 MAFIA_SPACESHIP_START = -SPACESHIP_DIR * 16.0f;
@@ -88,9 +89,9 @@ struct CutsceneObjects {
 	} laserBullet;
 	ParticleList particles;
 	bool skip = false;
-	float fadeInTimer = FADE_IN_TIME;
+	float fadeInTimer = BLACK_SCREEN_TIME;
 	float shootAudioTimer = 0.5f;
-	int currentPart = 1;
+	int currentPart = 0;
 
 	void generateStars();
 	
@@ -324,10 +325,13 @@ void CutsceneObjects::update(float dt) {
 			fadeInTimer = 5.0f;
 		}
 		break;
+	case 0: // Fall through
 	case 3:
 		fadeInTimer -= dt;
-		if(fadeInTimer <= 0.0f)
+		if(fadeInTimer <= 0.0f) {
+			fadeInTimer = FADE_IN_TIME;
 			currentPart++;
+		}
 		break;
 	default:
 		break;
@@ -372,11 +376,14 @@ void CutsceneObjects::displayPart2(const glm::mat4 &windowCamMat) {
 }
 
 void CutsceneObjects::display(int w, int h, const Camera2D &camera, const Level &dummyLevel) {
+	if(currentPart == 0)
+		return;
+	
 	glm::mat4 camMat = camera.getMat();
 	glm::mat4 windowMat = calculateWindowMat(w, h, DEFAULT_ZOOM);
 	glm::mat4 windowCamMat = windowMat * camMat;
 
-	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);	
+	setupShaderCam("flat_sprite_shader", w, h, DEFAULT_ZOOM, camMat);
 	
 	switch(currentPart) {
 	case 1:
@@ -424,6 +431,23 @@ bool CutsceneObjects::done() const {
 	return true;
 }
 
+static void displaySkipText(nk_context *ctx, nk_glfw *glfw, int w, int h) {
+	nk_style* s = &ctx->style;
+	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
+	const float PADDING = 16.0f * gui::getUiZoomValue(w, h);
+	float width = w - 2.0f * PADDING, height = h - 2.0f * PADDING;
+	if(nk_begin(ctx, "skip_cutscene", nk_rect(PADDING, PADDING, width, height), NK_WINDOW_NO_SCROLLBAR)) {
+		gui::UiZoom zoom = gui::getUiZoom(w, h);
+		ctx->style.text.color = nk_rgb(255, 255, 255);
+		gui::setRegularFont(ctx, zoom);
+		nk_layout_row_static(ctx, height, width, 1);
+		nk_label(ctx, gui::getText("skip").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_RIGHT);
+		FONTS->popFont(ctx);
+	}
+	nk_end(ctx);
+	nk_style_pop_style_item(ctx);	
+}
+
 static void displayIntroTitle(nk_context *ctx, nk_glfw *glfw, int w, int h, float fadeIn) {
 	if(fadeIn <= 0.0f)
 		return;
@@ -448,24 +472,7 @@ static void displayIntroTitle(nk_context *ctx, nk_glfw *glfw, int w, int h, floa
 		FONTS->popFont(ctx);
 	}
 	nk_end(ctx);
-	nk_style_pop_style_item(ctx);	
-}
-
-static void displaySkipText(nk_context *ctx, nk_glfw *glfw, int w, int h) {
-	nk_style* s = &ctx->style;
-	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
-	const float PADDING = 16.0f * gui::getUiZoomValue(w, h);
-	float width = w - 2.0f * PADDING, height = h - 2.0f * PADDING;
-	if(nk_begin(ctx, "skip_cutscene", nk_rect(PADDING, PADDING, width, height), NK_WINDOW_NO_SCROLLBAR)) {
-		gui::UiZoom zoom = gui::getUiZoom(w, h);
-		ctx->style.text.color = nk_rgb(255, 255, 255);
-		gui::setRegularFont(ctx, zoom);
-		nk_layout_row_static(ctx, height, width, 1);
-		nk_label(ctx, gui::getText("skip").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_RIGHT);
-		FONTS->popFont(ctx);
-	}
-	nk_end(ctx);
-	nk_style_pop_style_item(ctx);	
+	nk_style_pop_style_item(ctx);
 }
 
 // Code to make an intro cut scene for the game

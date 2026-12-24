@@ -177,6 +177,7 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 			titleAnimation.rotation
 		);	
 		setupShaderForUi("flat_sprite_shader", w, h, zoom);
+		selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(1.0f));
 		displayIcon("title", titleTransform);
 
 		nk_glfw3_new_frame(glfw);
