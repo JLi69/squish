@@ -68,8 +68,7 @@ public:
 	Level &getLevel();
 	Player &getPlayer();
 	const TileVaos &getTileVaos() const;
-	void initTestLevel();
-	void initCaveLevel();
+	void initLevel(const std::string &type);
 
 	void update(float dt);
 	void updateHud(float dt);

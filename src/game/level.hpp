@@ -38,6 +38,8 @@ class Level {
 	std::map<std::pair<int, int>, float> distToPlayer;
 	std::map<std::pair<int, int>, float> distToPlayerThruTiles;
 public:
+	bool lobby = false;
+
 	// Constructor
 	Level(int lx, int by, int rx, int ty);
 

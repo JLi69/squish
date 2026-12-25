@@ -24,5 +24,7 @@ void createRoom(Level &level, Room room, const std::string &wallTile);
 
 // For debug purposes: generates test level
 GeneratedLevel genTestLevel();
+// Generates the lobby level that the player starts out in
+GeneratedLevel genLobbyLevel(std::mt19937 &levelGenRand);
 // Generates a cave level
 GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand);

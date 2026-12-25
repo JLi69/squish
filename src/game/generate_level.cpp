@@ -52,6 +52,62 @@ GeneratedLevel genTestLevel() {
 	return genLevel;
 }
 
+GeneratedLevel genLobbyLevel(std::mt19937 &levelGenRand) {
+	GeneratedLevel genLevel;
+
+	constexpr int SZ = 32;
+	constexpr int CRATER_RADIUS = 8;
+	Level level(-SZ, -SZ, SZ, SZ);
+
+	// Create the crash crater
+	for(int x = -SZ; x <= SZ; x++) {
+		for(int y = -SZ; y <= SZ; y++) {
+			level.setFloorTile(x, y, "dirt");
+			if(std::abs(x) == SZ || std::abs(y) == SZ) {
+				level.setWallTile(x, y, "stone");
+				continue;
+			}
+
+			float dist = sqrtf(float(x * x + y * y));
+			float prob = (dist - 6.0f) / (CRATER_RADIUS - 6.0f);
+			float randVal = float(levelGenRand() % 100) / 100.0f;
+			if(randVal > prob)
+				continue;
+
+			level.setWallTile(x, y, "dirt");
+		}
+	}
+
+	// Build the escape pod
+	for(int x = -2; x <= 2; x++) {
+		for(int y = -2; y <= 2; y++) {
+			if(y == 2 && std::abs(x) < 2)
+				level.setWallTile(x, y, "escape_pod_wall");
+			else if(std::abs(x) == 2 && std::abs(y) < 2)
+				level.setWallTile(x, y, "escape_pod_wall_side");
+			level.setFloorTile(x, y, "escape_pod_floor");
+		}
+	}
+	level.setWallTile(-2, 2, "escape_pod_corner_top_left");
+	level.setWallTile(2, 2, "escape_pod_corner_top_right");
+	level.setWallTile(-2, -2, "escape_pod_corner_bottom_left");
+	level.setWallTile(2, -2, "escape_pod_corner_bottom_right");
+	level.setWallTile(-1, -2, "escape_pod_front_left");
+	level.setWallTile(1, -2, "escape_pod_front_right");
+	level.setFloorTile(0, -2, "escape_pod_door");
+	level.setWallTile(0, 1, "computer");
+	level.setWallTile(0, -2, Tile());
+
+	// Some random crates
+	level.setWallTile(-4, 2, "crate");
+	level.setWallTile(5, -1, "crate");
+	level.setWallTile(1, 5, "crate");
+
+	level.lobby = true;
+	genLevel.level = level;
+	return genLevel;
+}
+
 void createRoom(Level &level, Room room, const std::string &wallTile) {
 	int left = room.x - room.halfw - 1,
 		right = room.x + room.halfw + 1,

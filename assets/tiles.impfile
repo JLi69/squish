@@ -60,6 +60,76 @@
 }
 
 "inactive_teleporter" {
-	"id" = "6";
+	"id" = "10";
 	"tex_coords" = "6.0, 1.0";
+}
+
+"escape_pod_wall" {
+	"id" = "11";
+	"tex_coords" = "10.0, 0.0";
+	"side_tex_coords" = "10.0, 1.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_wall_side" {
+	"id" = "12";
+	"tex_coords" = "11.0, 0.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_corner_top_left" {
+	"id" = "13";
+	"tex_coords" = "11.0, 1.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_corner_top_right" {
+	"id" = "14";
+	"tex_coords" = "12.0, 1.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_corner_bottom_left" {
+	"id" = "15";
+	"tex_coords" = "13.0, 0.0";	
+	"side_tex_coords" = "13.0, 1.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_corner_bottom_right" {
+	"id" = "16";
+	"tex_coords" = "13.0, 0.0";
+	"side_tex_coords" = "14.0, 1.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_front_left" {
+	"id" = "17";
+	"tex_coords" = "13.0, 0.0";
+	"side_tex_coords" = "14.0, 0.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_front_right" {
+	"id" = "18";
+	"tex_coords" = "13.0, 0.0";
+	"side_tex_coords" = "15.0, 0.0";
+	"tags" = "cannot_destroy";
+}
+
+"escape_pod_floor" {
+	"id" = "19";
+	"tex_coords" = "12.0, 0.0";
+}
+
+"escape_pod_door" {
+	"id" = "20";
+	"tex_coords" = "15.0, 1.0";
+}
+
+"computer" {
+	"id" = "21";
+	"tex_coords" = "13.0, 2.0";
+	"side_tex_coords" = "12.0, 2.0";
+	"tags" = "cannot_destroy";
 }

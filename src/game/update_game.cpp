@@ -39,7 +39,7 @@ void Game::processInput() {
 	}
 
 	// Place a goo bomb
-	if(getKeyInputState(GLFW_KEY_C) == JUST_PRESSED) {
+	if(getKeyInputState(GLFW_KEY_C) == JUST_PRESSED && !level.lobby) {
 		bool canPlaceBomb = player.gooBombCount > 0;
 		for(const auto &enemy : enemies) {
 			if(!canPlaceBomb)

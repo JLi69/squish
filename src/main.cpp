@@ -187,8 +187,11 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 
 		if(action == "main_menu")
 			endScreenAction = GO_TO_MAIN_MENU;
-		else if(action == "quick_restart")
+		else if(action == "quick_restart") {
 			endScreenAction = QUICK_RESTART;
+			if(game.getLevel().lobby)
+				endScreenAction = LOBBY;
+		}
 		else if(action == "escape_pod")
 			endScreenAction = LOBBY;
 	}
@@ -230,7 +233,8 @@ EndScreenAction runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw
 		glfwGetWindowSize(window, &w, &h);
 		nk_glfw3_new_frame(glfw);
 		display(game, w, h);
-		hud(game, w, h);
+		if(!game.getLevel().lobby)
+			hud(game, w, h);
 		endScreenAction = displayNkGui(game, ctx, w, h);
 		nk_glfw3_render(glfw, NK_ANTI_ALIASING_ON, MAX_ELEMENT_BUFFER, MAX_VERTEX_BUFFER);
 		glEnable(GL_DEPTH_TEST);
@@ -289,7 +293,7 @@ int main(int argc, char *argv[]) {
 	Game game = Game();
 	game.restart();
 	if(useTestLevel) {
-		game.initTestLevel();
+		game.initLevel("test");
 		game.getPlayer().setGooBarValue(1.0f);
 	}
 
@@ -313,11 +317,14 @@ int main(int argc, char *argv[]) {
 			case GO_TO_MAIN_MENU:
 				currentScreen = MAIN_MENU;
 				break;
-			case LOBBY: // Fall through (TODO)
+			case LOBBY:
+				game.restart();
+				game.initLevel("lobby");
+				break;
 			case QUICK_RESTART: // Fall through
 			default:
 				game.restart();
-				game.initCaveLevel();
+				game.initLevel("cave");
 				break;
 			}
 			break;
@@ -326,7 +333,7 @@ int main(int argc, char *argv[]) {
 			if(action == "play") {
 				currentScreen = GAME;
 				game.restart();
-				game.initCaveLevel();
+				game.initLevel("lobby");
 			}
 			else if(action == "credits")
 				currentScreen = CREDITS;

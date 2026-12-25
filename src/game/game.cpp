@@ -4,6 +4,15 @@
 #include <set>
 #include <glm/gtc/matrix_transform.hpp>
 #include <random>
+#include <functional>
+
+typedef std::function<GeneratedLevel(std::mt19937&)> LevelGenerator;
+
+const std::map<std::string, LevelGenerator> levelGenerators = {
+	{ "test", [](std::mt19937 &rng) { return genTestLevel(); } },
+	{ "cave", [](std::mt19937 &rng) { return genCaveLevel(rng); } },
+	{ "lobby", [](std::mt19937 &rng) { return genLobbyLevel(rng); } },
+};
 
 void Game::restart() {
 	std::random_device rd;
@@ -67,14 +76,9 @@ Player &Game::getPlayer() {
 	return player;
 }
 
-void Game::initTestLevel() {
-	GeneratedLevel genLevel = genTestLevel();
-	loadFromGeneratedLevel(genLevel);
-	tileVaos = getTileMapVaos(level);
-}
-
-void Game::initCaveLevel() {	
-	GeneratedLevel genLevel = genCaveLevel(levelGenRand);
+void Game::initLevel(const std::string &type) {	
+	LevelGenerator generator = levelGenerators.at(type);
+	GeneratedLevel genLevel = generator(levelGenRand);
 	loadFromGeneratedLevel(genLevel);
 	tileVaos = getTileMapVaos(level);
 }
