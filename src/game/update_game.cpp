@@ -31,6 +31,17 @@ void Game::processInput() {
 	if(player.isDead())
 		return;
 
+	// Interact with tiles
+	if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
+		if(level.getFloorTile(player.x, player.y).tileId == tile("teleporter").tileId
+			&& level.lobby) {
+			SNDSRC->playid("laser");
+			initLevel("cave");
+			hud.setTransition(1.0f);
+			return;
+		}
+	}
+
 	// Drain the goo bar
 	if(player.getGooBarProgress() == 1.0f && getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
 		player.setGooBarValue(0.0f);

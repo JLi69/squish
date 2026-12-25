@@ -51,6 +51,8 @@ void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
 		particle.reset();
 	particles.clear();
 	level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
+	player.x = genLevel.playerx;
+	player.y = genLevel.playery;
 }
 
 glm::mat4 Camera2D::getMat() const {
@@ -265,9 +267,18 @@ std::string Game::getInteractText() const {
 }
 
 void Game::setInteractText() {
-	if(player.getGooBarProgress() >= 1.0f)
+	if(level.lobby 
+		&& level.getFloorTile(player.x, player.y).tileId == tile("teleporter").tileId) {
+		interactText = gui::getText("use_teleporter");
+		return;
+	}
+	
+	if(player.getGooBarProgress() >= 1.0f) {
 		interactText = gui::getText("goo_bar_full");
-	else if(!interactText.empty())
+		return;
+	}
+	
+	if(!interactText.empty())
 		interactText = "";
 }
 

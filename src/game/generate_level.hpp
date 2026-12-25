@@ -8,6 +8,7 @@
 struct GeneratedLevel {
 	Level level = Level(0, 0, 1, 1);
 	std::vector<std::unique_ptr<Enemy>> enemies;
+	int playerx = 0, playery = 0;
 	void spawnEnemy(std::unique_ptr<Enemy> enemy);
 };
 
