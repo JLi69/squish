@@ -312,6 +312,10 @@ namespace gui {
 		return true;
 	}
 
+	bool textExists(const std::string &key) {
+		return translations.count(key) > 0;
+	}
+
 	std::string getText(const std::string &key) {
 		if(translations.count(key))
 			return translations.at(key);

@@ -19,14 +19,14 @@ struct PushedTile {
 
 enum LevelUpdateType {
 	DESTROY,
+	TRANSFORM_WALL,
 };
 
 struct LevelUpdate {
-	union {
-		struct {
-			int x, y;
-		} position;
-	};
+	struct {
+		int x, y;
+	} position;
+	Tile newTile = Tile();
 	LevelUpdateType updateType;
 	LevelUpdate(int px, int py, LevelUpdateType update);
 };

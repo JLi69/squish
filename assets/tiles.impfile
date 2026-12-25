@@ -133,3 +133,10 @@
 	"side_tex_coords" = "12.0, 2.0";
 	"tags" = "cannot_destroy";
 }
+
+"computer_2" {
+	"id" = "22";
+	"tex_coords" = "14.0, 2.0";
+	"side_tex_coords" = "12.0, 2.0";
+	"tags" = "cannot_destroy";
+}

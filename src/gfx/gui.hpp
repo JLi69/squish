@@ -33,6 +33,7 @@ namespace gui {
 	void displayGooBar(int w, int h, float gooBarProgress, float currentTime);
 
 	bool loadTranslation(const char *path);
+	bool textExists(const std::string &key);
 	std::string getText(const std::string &key);
 
 	// Anchors to place GUI items

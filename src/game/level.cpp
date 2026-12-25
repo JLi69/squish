@@ -232,7 +232,8 @@ void Level::applyLevelUpdates(
 				);
 				addTileParticles(particles, rand() % 8 + 8, center, tile);
 			}
-			
+		
+			// Destroy any pushed tiles as well
 			for(int dx = -1; dx <= 1; dx++) {
 				for(int dy = -1; dy <= 1; dy++) {
 					int x = update.position.x + dx,
@@ -263,6 +264,16 @@ void Level::applyLevelUpdates(
 				}
 			}
 			break;
+		case LevelUpdateType::TRANSFORM_WALL:
+			setWallTile(update.position.x, update.position.y, update.newTile);
+			for(int x = update.position.x - 1; x <= update.position.x + 1; x++) {
+				for(int y = update.position.y - 1; y <= update.position.y + 1; y++) {
+					std::pair<int, int> chunkpos;
+					chunkpos.first = tileToChunkCoord(x);
+					chunkpos.second = tileToChunkCoord(y);
+					chunksToUpdate.insert(chunkpos);	
+				}
+			}
 		default:
 			break;
 		}

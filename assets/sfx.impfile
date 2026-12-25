@@ -36,3 +36,9 @@
 	"pitch" = "1.0";
 	"gain" = "1.0";
 }
+
+"zap" {
+	"path" = "assets/sfx/zap.wav";
+	"pitch" = "2.0";
+	"gain" = "0.5";
+}

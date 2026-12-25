@@ -17,6 +17,40 @@
 	"use_teleporter" = "Press Z to use teleporter.";
 }
 
+"computer_dialog" {
+	"computer_0" = "Press Z to talk to computer.";
+	"computer_1" = "Oh good, you're finally awake! (Z)";
+	"computer_2" = "Wait, what do you mean you don't remember what happened? (Z)";
+	"computer_3" = "I suppose you hit your head really hard on the way down... (Z)";
+	"computer_4" = "Well, as a refresh to help with your amnesia... (Z)";
+	"computer_5" = "the Galactic Mafia kind of wants to kill you. (Z)";
+	"computer_6" = "since you scammed them out of those counterfeit goo coins... (Z)";
+	"computer_7" = "and then busted their operation to Federation authorities. (Z)";
+	"computer_8" = "Anyway, they hired some hitmen and destroyed our spaceship. (Z)";
+	"computer_9" = "We barely made it out in time! (Z)";
+	"computer_10" = "I was able to flash myself to this terminal just in time... (Z)";
+	"computer_11" = "but lost a lot of data... so I guess I have amnesia too? (Z)";
+	"computer_12" = "We can be amnesia support buddies! (Z)";
+	"computer_13" = "As your escape pod computer, (Z)";
+	"computer_14" = "my primary objective is to help you return to Federation space, (Z)";
+	"computer_15" = "... and also get revenge. (Z)";
+	"computer_16" = "According to my scans, we have crashed on a planet known as... (Z)";
+	"computer_17" = "Earth. (Z)";
+	"computer_18" = "Specifically, we crashed near a cave system... (Z)";
+	"computer_19" = "... at the edge of a large Fungal Rainforest... (Z)";
+	"computer_20" = "... in a nation the natives call Aldoria. (Z)";
+	"computer_21" = "That was probably not that helpful. (Z)";
+	"computer_22" = "But what might be is that I have scanned the area... (Z)";
+	"computer_23" = "and I found some ruins with a massive energy signature nearby. (Z)";
+	"computer_24" = "I can't investigate, since I don't have legs. (Z)";
+	"computer_25" = "But you can! So... (Z)";
+	"computer_26" = "go outside and see if you can find anything. (Z)";
+	"computer_27" = "Watch out for the local wildlife though. (Z)";
+	"computer_28" = "Good luck and don't die! (Z)";
+	"computer_29" = "But if you do die, I have a time reactor that can bring you back. (Z)";
+	"computer_30" = "What are you waiting for? Go out there and get us off this rock!";
+}
+
 "controls" {
 	"interact" = "(Z) - interact";
 	"bomb" = "(C) - place goo bomb";

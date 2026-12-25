@@ -46,13 +46,14 @@ class Game {
 	TileVaos tileVaos;
 	Camera2D camera = Camera2D();
 	std::string interactText = "";
+	int currentDialog = 0;
 	std::mt19937 levelGenRand;
 
 	void movePlayer();
 	// Returns true if a block was able to be succesfully pushed
 	bool pushBlocks(int prevx, int prevy, int &x, int &y);
 
-	void processInput();
+	void processInput(std::stack<LevelUpdate> &levelUpdates);
 	void updatePlayer(float dt);
 	void updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates);
 	void updateParticles(float dt);

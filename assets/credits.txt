@@ -37,3 +37,8 @@ File: splat.wav
 Author: Independent.nu
 URL: https://opengameart.org/content/8-wet-squish-slurp-impacts
 License: CC0
+
+File: zap.wav
+Author: bevibeldesign
+URL: https://freesound.org/people/bevibeldesign/sounds/315918/
+License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/)

@@ -15,6 +15,8 @@ const std::map<std::string, LevelGenerator> levelGenerators = {
 };
 
 void Game::restart() {
+	currentDialog = 0;
+
 	std::random_device rd;
 	unsigned int seed = rd();
 	levelGenRand.seed(seed);
@@ -267,9 +269,17 @@ std::string Game::getInteractText() const {
 }
 
 void Game::setInteractText() {
-	if(level.lobby 
-		&& level.getFloorTile(player.x, player.y).tileId == tile("teleporter").tileId) {
+	uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
+	if(level.lobby && playerTile == tile("teleporter").tileId) {
 		interactText = gui::getText("use_teleporter");
+		return;
+	}
+
+	uint16_t aboveTile = level.getWallTile(player.x, player.y + 1).tileId;
+	if(aboveTile == tile("computer").tileId || aboveTile == tile("computer_2").tileId) {
+		char dialogKey[32];
+		snprintf(dialogKey, 31, "computer_%d", currentDialog); 
+		interactText = gui::getText(dialogKey);
 		return;
 	}
 	

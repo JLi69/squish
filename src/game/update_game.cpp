@@ -27,17 +27,37 @@ static unsigned int cleanupList(std::vector<std::unique_ptr<T>> &list, unsigned 
 	return removed;
 }
 
-void Game::processInput() {
+void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 	if(player.isDead())
 		return;
 
 	// Interact with tiles
 	if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
-		if(level.getFloorTile(player.x, player.y).tileId == tile("teleporter").tileId
+		uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
+		uint16_t aboveTile = level.getWallTile(player.x, player.y + 1).tileId;
+		if(playerTile == tile("teleporter").tileId
 			&& level.lobby) {
 			SNDSRC->playid("laser");
 			initLevel("cave");
 			hud.setTransition(1.0f);
+			return;
+		}
+		else if(aboveTile == tile("computer").tileId || aboveTile == tile("computer_2").tileId) {
+			// Advance the computer dialog
+			char dialogKey[32];
+			snprintf(dialogKey, 31, "computer_%d", currentDialog + 1); 
+			if(gui::textExists(dialogKey)) {
+				LevelUpdate update 
+					= LevelUpdate(player.x, player.y + 1, LevelUpdateType::TRANSFORM_WALL);
+				// Update to another frame of the computer tile
+				if(aboveTile == tile("computer").tileId)
+					update.newTile = tile("computer_2");
+				else
+					update.newTile = tile("computer");
+				levelUpdates.push(update);
+				SNDSRC->playid("zap");
+				currentDialog++;
+			}
 			return;
 		}
 	}
@@ -275,7 +295,8 @@ void Game::update(float dt) {
 		return;
 	}
 
-	processInput();	
+	std::stack<LevelUpdate> levelUpdates;
+	processInput(levelUpdates);	
 
 	time += dt;
 
@@ -285,7 +306,6 @@ void Game::update(float dt) {
 	std::set<std::pair<int ,int>> chunkUpdateList;
 	level.updatePushedTiles(dt, chunkUpdateList);
 
-	std::stack<LevelUpdate> levelUpdates;
 	updateEnemies(dt, levelUpdates);
 	level.applyLevelUpdates(levelUpdates, chunkUpdateList, particles);
 	updateParticles(dt);
