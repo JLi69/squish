@@ -103,6 +103,43 @@ GeneratedLevel genLobbyLevel(std::mt19937 &levelGenRand) {
 	level.setWallTile(5, -1, "crate");
 	level.setWallTile(1, 5, "crate");
 
+	// Dig tunnel
+	for(int y = 0; y >= -14; y--) {
+		level.setWallTile(0, y, Tile());
+		if(level.getWallTile(1, y).tileId == tile("dirt").tileId)
+			level.setWallTile(1, y, Tile());
+		if(level.getWallTile(-1, y).tileId == tile("dirt").tileId)
+			level.setWallTile(-1, y, Tile());
+	}
+
+	// Teleporter room
+	constexpr int RADIUS = 5;
+	constexpr int CENTER_X = 0;
+	constexpr int CENTER_Y = -12;
+	for(int dx = -RADIUS; dx <= RADIUS; dx++) {
+		for(int dy = -RADIUS; dy <= RADIUS; dy++) {
+			float dist = sqrtf(float(dx * dx + dy * dy));
+			if(dist >= RADIUS)
+				continue;
+			int x = CENTER_X + dx, y = CENTER_Y + dy;
+			if(dist >= float(RADIUS) - 1.5f)
+				level.setWallTile(x, y, "brick");
+			else
+				level.setWallTile(x, y, Tile());
+			level.setFloorTile(x, y, "stone_floor");
+		}
+	}
+	level.setWallTile(CENTER_X, CENTER_Y + RADIUS - 1, Tile());
+	level.setFloorTile(CENTER_X, CENTER_Y, "teleporter");
+
+	level.setWallTile(-1, -7, "purple_energy_block");
+	level.setWallTile(-2, -7, "dirt");
+	level.setWallTile(-1, -6, "dirt");
+	level.setWallTile(-2, -6, "dirt");
+	level.setWallTile(CENTER_X + 1, CENTER_Y + 1, "purple_energy_block");
+	level.setWallTile(CENTER_X - 1, CENTER_Y - 1, "purple_energy_block");
+	level.setWallTile(CENTER_X + 1, CENTER_Y - 1, "purple_energy_block");
+
 	level.lobby = true;
 	genLevel.level = level;
 	return genLevel;

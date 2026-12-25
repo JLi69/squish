@@ -169,6 +169,10 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	else if(game.getPaused())
 		gui::displayPauseMenu(ctx, w, h, game.hud.selectedItem);
 	else if(playerDeathTime > GAME_OVER_DELAY) {
+		if(game.getLevel().lobby) {
+			playerDeathTime = 0.0f;
+			return GO_TO_MAIN_MENU;
+		}
 		gui::displayGameOver(ctx, w, h, game.hud.selectedItem);
 		// Interact with the game over menu
 		const gui::Menu gameOverMenu = gui::generateGameOverMenu();
@@ -199,7 +203,8 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	if(game.getPlayer().isDead()) {
 		if(playerDeathTime + dt > GAME_OVER_DELAY && playerDeathTime <= GAME_OVER_DELAY) {
 			glm::vec3 pos = glm::vec3(game.getPlayer().getDisplayPos(), 0.0f);
-			SNDSRC->playid("splat", pos, 5.0f);
+			if(!game.getLevel().lobby)
+				SNDSRC->playid("splat", pos, 5.0f);
 		}
 		playerDeathTime += dt;
 	}
