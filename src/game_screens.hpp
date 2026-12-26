@@ -17,4 +17,5 @@ enum GameScreen {
 void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw);
 std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
 void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
+void storeWindowInfo(GLFWwindow *window);
 void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);

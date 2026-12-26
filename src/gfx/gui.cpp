@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 static std::unordered_map<std::string, std::string> translations;
+static std::string menuTitle = "menu";
 
 namespace gui {
 	void setTitleFont(nk_context *ctx, UiZoom zoom) {
@@ -111,8 +112,10 @@ namespace gui {
 
 		struct nk_rect menuRect = nk_rect(0, float(h) * 0.5f, w, float(h) * 0.5f);
 		Menu pauseMenu = generatePauseMenu();
+		setMenuTitle("pause_menu");
 		displayMenu(ctx, pauseMenu, selected, menuRect,
 			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
+		resetMenuTitle();
 	}
 
 	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score) {
@@ -407,6 +410,14 @@ namespace gui {
 		return { selected, action };
 	}
 
+	void setMenuTitle(const std::string &title) {
+		menuTitle = title;
+	}
+	
+	void resetMenuTitle() {
+		menuTitle = "menu";
+	}
+
 	void displayMenu(
 		nk_context *ctx,
 		const Menu &menu,
@@ -422,7 +433,7 @@ namespace gui {
 		nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
 		const float PADDING = 16.0f * zoomValue;
 		const float ICON_SZ = 48.0f * zoomValue;
-		if(nk_begin(ctx, "menu", rect, NK_WINDOW_NO_SCROLLBAR | flags)) {
+		if(nk_begin(ctx, menuTitle.c_str(), rect, NK_WINDOW_NO_SCROLLBAR | flags)) {
 			gui::setLargeFont(ctx, zoom);
 			nk_layout_row_static(ctx, 32.0f * zoomValue, rect.w, 1);
 			int index = 0;

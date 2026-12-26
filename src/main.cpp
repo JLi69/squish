@@ -237,6 +237,11 @@ EndScreenAction runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw
 	while(!glfwWindowShouldClose(window) && endScreenAction == NONE) {
 		float begin = glfwGetTime();
 
+		if(game.hud.showSettings) {
+			settingsScreen(window, game, ctx, glfw);
+			begin = glfwGetTime();
+		}
+
 		game.update(dt);
 		game.updateHud(dt);
 
@@ -283,8 +288,10 @@ int main(int argc, char *argv[]) {
 
 	// Initialize the window
 	GLFWwindow *window = initWindow();
+	storeWindowInfo(window);
 	// Load settings
 	SETTINGS->loadFromFile(SETTINGS_PATH);
+	alListenerf(AL_GAIN, SETTINGS->getVolume());
 	if(SETTINGS->getFullscreen())
 		glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, 1920, 1080, GLFW_DONT_CARE);
 

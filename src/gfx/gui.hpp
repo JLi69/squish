@@ -58,6 +58,8 @@ namespace gui {
 	// the index of the element selected
 	// and any action taken with the menu
 	std::pair<int, std::string> interactWithMenu(const Menu &menu, int selected);
+	void setMenuTitle(const std::string &title);
+	void resetMenuTitle();
 	void displayMenu(
 		nk_context *ctx, 
 		const Menu &menu, 

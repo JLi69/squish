@@ -8,9 +8,14 @@
 #include "tilemap_gfx.hpp"
 
 static struct {
-	int x, y;
-	int w, h;
+	int x = 0, y = 0;
+	int w = DEFAULT_WIDTH, h = DEFAULT_HEIGHT;
 } wininfo;
+
+void storeWindowInfo(GLFWwindow *window) {
+	glfwGetWindowSize(window, &wininfo.w, &wininfo.h);
+	glfwGetWindowPos(window, &wininfo.x, &wininfo.y);
+}
 
 static std::string boolToStr(bool flag) {
 	return flag ? "ON" : "OFF";
@@ -78,10 +83,8 @@ static void displaySettingsGui(nk_context *ctx, int w, int h, int selected) {
 }
 
 static void toggleFullscreen(GLFWwindow *window) {
-	if(!SETTINGS->getFullscreen()) {
-		glfwGetWindowSize(window, &wininfo.w, &wininfo.h);
-		glfwGetWindowPos(window, &wininfo.x, &wininfo.y);
-	}
+	if(!SETTINGS->getFullscreen())
+		storeWindowInfo(window);
 
 	SETTINGS->setFullscreen(!SETTINGS->getFullscreen());
 	if(SETTINGS->getFullscreen())
@@ -122,6 +125,7 @@ static void adjustVolume(float dt) {
 	if(isPressed(getKeyInputState(GLFW_KEY_M))) {
 		newVol = 0;
 		SETTINGS->setVolume(0.0f);
+		alListenerf(AL_GAIN, SETTINGS->getVolume());
 		return;
 	}
 
@@ -133,6 +137,8 @@ static void adjustVolume(float dt) {
 		adjustTimer = 0.0f;
 		SNDSRC->playid("click");
 		SETTINGS->setVolume(float(newVol) / 100.0f);
+		if(change != 0)
+			alListenerf(AL_GAIN, SETTINGS->getVolume());
 	}
 }
 
@@ -172,9 +178,10 @@ void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *gl
 		else if(menu.at(game.hud.selectedItem).action == "volume")
 			adjustVolume(dt);
 		else if(action == "reset") {
-			if(SETTINGS->getFullscreen())
-				toggleFullscreen(window);
+			// Return back to not-fullscreen mode
 			SETTINGS->restoreDefaults();
+			glfwSetWindowMonitor(window, NULL, wininfo.x, wininfo.y, wininfo.w, wininfo.h, GLFW_DONT_CARE);
+			alListenerf(AL_GAIN, SETTINGS->getVolume());
 		}
 		else if(action == "exit")
 			break;
@@ -207,6 +214,8 @@ void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *gl
 
 		dt = glfwGetTime() - begin;
 	}
+
+	game.hud.selectedItem = 0;
 
 	for(auto &pair : vaos) {
 		gfx::Vao &vao = pair.second;

@@ -100,19 +100,19 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 		if(game.hud.getTransition() >= 0.99f)
 			action = menuInteraction.second;
 		if(newSelected != game.hud.selectedItem) {
-			SNDSRC->playid("click");
+			SNDSRC->playidNoPause("click");
 			game.hud.selectedItem = newSelected;
 		}
 
 		if(!action.empty())
-			SNDSRC->playid("splat");
+			SNDSRC->playidNoPause("splat");
 
 		if(game.hud.getTransition() >= 0.25f && titleAnimation.scale > 1.0f) {
 			titleAnimation.scaleSpeed -= titleAnimation.scaleSpeed * dt;
 			titleAnimation.scaleSpeed = std::max(titleAnimation.scaleSpeed, 32.0f);
 			titleAnimation.scale = std::max(1.0f, titleAnimation.scale - dt * titleAnimation.scaleSpeed);
 			if(titleAnimation.scale <= 1.0f)
-				SNDSRC->playid("splat");
+				SNDSRC->playidNoPause("splat");
 		}
 		else {
 			titleAnimation.rotation += titleAnimation.rotationSpeed * dt;

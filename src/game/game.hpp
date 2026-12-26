@@ -22,6 +22,7 @@ struct Camera2D {
 };
 
 struct HudData {
+	bool showSettings = false;
 	float displayGooBarProgress = 0.0f;
 	float gooBombScale = 1.0f;
 	float gooCoinScale = 1.0f;

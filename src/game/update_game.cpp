@@ -255,7 +255,7 @@ void Game::update(float dt) {
 	setInteractText();
 
 	// Pause the game
-	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED) {
+	if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED && !hud.showSettings) {
 		hud.selectedItem = 0;
 		// Do not pause the game if the player is dead
 		if(paused || !player.isDead()) {
@@ -270,7 +270,7 @@ void Game::update(float dt) {
 	// Update the position we are currently listening audio from
 	glm::vec3 playerListenPos = glm::vec3(player.getDisplayPos(), 0.0f);
 	audio::updateListener(playerListenPos, glm::vec3(0.0f));
-
+	
 	if(paused) {
 		gui::Menu pauseMenu = gui::generatePauseMenu();
 		auto menuInteraction = gui::interactWithMenu(pauseMenu, hud.selectedItem);
@@ -280,10 +280,16 @@ void Game::update(float dt) {
 			hud.selectedItem = newSelected;
 			SNDSRC->playid("click");
 		}
-		if(!action.empty())
+		if(!action.empty() && !hud.showSettings)
 			SNDSRC->playid("click");
-		if(action == "resume")
+		if(action == "resume" && !hud.showSettings) {
 			paused = false;
+			SNDSRC->unpauseAll();
+		}
+		else if(action == "settings") {
+			hud.showSettings = true;
+			return;
+		}
 		else if(action == "end_run") {
 			// Kill the player
 			confirmMenu.show(gui::getText("end_run_confirm"));
@@ -295,8 +301,10 @@ void Game::update(float dt) {
 			};
 			confirmMenu.denyAction = []() {};
 		}
+		hud.showSettings = false;
 		return;
 	}
+	hud.showSettings = false;
 
 	std::stack<LevelUpdate> levelUpdates;
 	processInput(levelUpdates);	

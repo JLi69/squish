@@ -52,6 +52,7 @@ namespace audio {
 		ALuint source;
 		ALuint buffer;
 	public:
+		bool pausable = true;
 		SoundSource(ALuint bufferToPlay);
 		SoundSource(ALuint bufferToPlay, float gain, float pitch);
 		SoundSource(
@@ -74,8 +75,10 @@ namespace audio {
 	public:
 		static SoundSourceManager* get();
 		void play(const Sfx &sfx);
+		void playNoPause(const Sfx &sfx);
 		void play(const Sfx &sfx, const glm::vec3 &position);
 		void playid(const std::string &id);
+		void playidNoPause(const std::string &id);
 		void playid(const std::string &id, const glm::vec3 &position);
 		void playid(const std::string &id, const glm::vec3 &position, float gainfactor);
 		void pauseAll();

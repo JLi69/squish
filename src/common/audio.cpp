@@ -1,6 +1,5 @@
 #include "audio.hpp"
 #include "app.hpp"
-#include "settings.hpp"
 #include <algorithm>
 #include <dr_wav/dr_wav.h>
 
@@ -237,6 +236,8 @@ namespace audio {
 
 	void SoundSource::pause()
 	{
+		if(!pausable)
+			return;
 		alSourcePause(source);
 	}
 
@@ -253,16 +254,22 @@ namespace audio {
 
 	void SoundSourceManager::play(const Sfx &sfx)
 	{
-		float gain = sfx.gain * SETTINGS->getVolume();
-		SoundSource src = SoundSource(sfx.buffer, gain, sfx.pitch);
+		SoundSource src = SoundSource(sfx.buffer, sfx.gain, sfx.pitch);
+		src.play();
+		sources.push_back(src);
+	}
+
+	void SoundSourceManager::playNoPause(const Sfx &sfx) 
+	{
+		SoundSource src = SoundSource(sfx.buffer, sfx.gain, sfx.pitch);
+		src.pausable = false;
 		src.play();
 		sources.push_back(src);
 	}
 
 	void SoundSourceManager::play(const Sfx &sfx, const glm::vec3 &position)
 	{
-		float gain = sfx.gain * SETTINGS->getVolume();
-		SoundSource src = SoundSource(sfx.buffer, gain, sfx.pitch, sfx.rolloff, position);
+		SoundSource src = SoundSource(sfx.buffer, sfx.gain, sfx.pitch, sfx.rolloff, position);
 		src.play();
 		sources.push_back(src);
 	}
@@ -270,6 +277,11 @@ namespace audio {
 	void SoundSourceManager::playid(const std::string &id)
 	{
 		play(SFX->getSfx(id));
+	}
+
+	void SoundSourceManager::playidNoPause(const std::string &id)
+	{
+		playNoPause(SFX->getSfx(id));
 	}
 
 	void SoundSourceManager::playid(const std::string &id, const glm::vec3 &position)
