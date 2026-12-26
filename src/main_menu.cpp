@@ -53,7 +53,7 @@ static void displayMainMenu(
 static gui::Menu createMenu() {
 	return {
 		{ .text = gui::getText("menu_play"), .action = "play" },
-		{ .text = gui::getText("menu_settings"), .action = "" },
+		{ .text = gui::getText("menu_settings"), .action = "settings" },
 		{ .text = gui::getText("menu_credits"), .action = "credits" },
 		{ .text = gui::getText("menu_quit"), .action = "quit" }
 	};

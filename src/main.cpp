@@ -12,6 +12,7 @@
 #include "audio.hpp"
 #include "gui.hpp"
 #include "game_screens.hpp"
+#include "settings.hpp"
 
 enum EndScreenAction {
 	QUICK_RESTART,
@@ -281,7 +282,10 @@ int main(int argc, char *argv[]) {
 #endif
 
 	// Initialize the window
-	GLFWwindow *window = initWindow();	
+	GLFWwindow *window = initWindow();
+	// Load settings
+	if(SETTINGS->getFullscreen())
+		glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, 1920, 1080, GLFW_DONT_CARE);
 
 	Tile::initTiles("assets/tiles.impfile");
 	VAOS->genSimple();
@@ -299,7 +303,7 @@ int main(int argc, char *argv[]) {
 	// TODO: add the ability to change the current language of the game
 	// rather than hardcoding the language file path
 	if(!gui::loadTranslation("assets/translations/en.impfile"))
-		fprintf(stderr, "ERROR: Failed to load translation file.\n");
+		fprintf(stderr, "ERROR: Failed to load translation file.\n");	
 
 	Game game = Game();
 	game.restart();
@@ -346,6 +350,8 @@ int main(int argc, char *argv[]) {
 				game.restart();
 				game.initLevel("lobby");
 			}
+			else if(action == "settings")
+				currentScreen = SETTINGS_SCREEN;
 			else if(action == "credits")
 				currentScreen = CREDITS;
 			else if(action == "quit")
@@ -353,6 +359,10 @@ int main(int argc, char *argv[]) {
 			break;
 		case CREDITS:
 			creditsScreen(window, game, ctx, &glfw);
+			currentScreen = MAIN_MENU;
+			break;
+		case SETTINGS_SCREEN:
+			settingsScreen(window, game, ctx, &glfw);
 			currentScreen = MAIN_MENU;
 			break;
 		}

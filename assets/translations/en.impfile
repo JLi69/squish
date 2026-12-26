@@ -71,9 +71,19 @@
 	"copyright" = "(c) NullptrError, some rights reserved (License: GPLv3.0)";
 }
 
+"settings" {
+	"settings_title" = "> SETTINGS";
+	"fullscreen_option" = "Fullscreen - <%s>";
+	"volume_option" = "Volume - <%d%%>";
+	"reset_option" = "Reset";
+	"exit_settings" = "Exit";
+	"fullscreen_instructions" = "(Z)/(Enter) - toggle fullscreen";
+	"volume_instructions" = "Left/right arrow - decrease/increase volume, (M)ute";
+}
+
 "credits_screen" {
 	"credits_title" = "> CREDITS";
-	"exit_credits" = "Press (Z)/(Enter) to exit.";
+	"exit_credits" = "Press (Esc) to exit.";
 	"scroll_credits" = "Up/down arrow keys to scroll.";
 }
 

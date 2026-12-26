@@ -89,7 +89,7 @@ void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glf
 		float begin = glfwGetTime();
 
 		// Leave credits screen
-		if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED ||
+		if(getKeyInputState(GLFW_KEY_ESCAPE) == JUST_PRESSED ||
 			getKeyInputState(GLFW_KEY_ENTER) == JUST_PRESSED)
 			break;
 		game.updateHud(dt);
@@ -108,7 +108,7 @@ void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glf
 			credits.startLine--;
 		}
 		credits.startLine = std::max(credits.startLine, 0);
-		int maxLine = int(credits.lines.size()) - MAX_LINES_VISIBLE / 2;
+		int maxLine = int(credits.lines.size()) - MAX_LINES_VISIBLE / 4;
 		credits.startLine = std::min(credits.startLine, maxLine);
 
 		int w, h;

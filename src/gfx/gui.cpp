@@ -83,7 +83,7 @@ namespace gui {
 		const nk_style_item background = nk_style_item_color(nk_rgba(50, 50, 50, 180));
 		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
 		nk_begin(ctx, "pause_background", nk_rect(0, 0, w, h), 
-			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND);
+			NK_WINDOW_NO_SCROLLBAR);
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 
@@ -171,7 +171,8 @@ namespace gui {
 		float height = h - offset.y - (gooBarHeight / 2.0f + PADDING) * zoomVal;
 		
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
-		if(nk_begin(ctx, "interact", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR)) {	
+		if(nk_begin(ctx, "interact", nk_rect(0, 0, w, h),
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {	
 			ctx->style.text.color = nk_rgb(255, 255, 255);
 			setRegularFont(ctx, zoom);
 			nk_layout_row_static(ctx, height, float(w), 1);

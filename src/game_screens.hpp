@@ -4,6 +4,7 @@ enum GameScreen {
 	GAME,
 	MAIN_MENU,
 	CREDITS,
+	SETTINGS_SCREEN,
 };
 
 #define GLFW_INCLUDE_NONE
@@ -16,3 +17,4 @@ enum GameScreen {
 void cutscene(GLFWwindow *window, nk_context *ctx, nk_glfw *glfw);
 std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
 void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
+void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);

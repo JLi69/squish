@@ -1,5 +1,6 @@
 #include "audio.hpp"
 #include "app.hpp"
+#include "settings.hpp"
 #include <algorithm>
 #include <dr_wav/dr_wav.h>
 
@@ -252,14 +253,16 @@ namespace audio {
 
 	void SoundSourceManager::play(const Sfx &sfx)
 	{
-		SoundSource src = SoundSource(sfx.buffer, sfx.gain, sfx.pitch);
+		float gain = sfx.gain * SETTINGS->getVolume();
+		SoundSource src = SoundSource(sfx.buffer, gain, sfx.pitch);
 		src.play();
 		sources.push_back(src);
 	}
 
 	void SoundSourceManager::play(const Sfx &sfx, const glm::vec3 &position)
 	{
-		SoundSource src = SoundSource(sfx.buffer, sfx.gain, sfx.pitch, sfx.rolloff, position);
+		float gain = sfx.gain * SETTINGS->getVolume();
+		SoundSource src = SoundSource(sfx.buffer, gain, sfx.pitch, sfx.rolloff, position);
 		src.play();
 		sources.push_back(src);
 	}
