@@ -11,4 +11,7 @@ namespace str_utils {
 	inline std::string rtrim(const std::string &s);
 	// Trim from both ends
 	std::string trim(const std::string &s);
+	// Format a float value that represents a time (in seconds)
+	// in the format of mm:ss
+	std::string formatTime(float t);
 }

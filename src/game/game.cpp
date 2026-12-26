@@ -39,6 +39,8 @@ void Game::restart() {
 
 	// Reset the camera position
 	camera.pos = player.getDisplayPos();
+
+	gameTime = 0.0f;
 }
 
 void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
@@ -55,6 +57,7 @@ void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
 	level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
 	player.x = genLevel.playerx;
 	player.y = genLevel.playery;
+	camera.pos = player.getDisplayPos();
 }
 
 glm::mat4 Camera2D::getMat() const {
@@ -258,6 +261,10 @@ ParticleList &Game::getParticles() {
 
 float Game::getTime() const {
 	return time;
+}
+
+float Game::getGameTime() const {
+	return gameTime;
 }
 
 bool Game::getPaused() const {

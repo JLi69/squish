@@ -38,7 +38,7 @@ struct HudData {
 
 class Game {
 	bool paused = false;
-	float time = 0.0f;
+	float time = 0.0f, gameTime = 0.0f;
 	Level level = Level(-8, -8, 8, 8);
 	EnemyList enemies;
 	ParticleList particles;
@@ -82,6 +82,7 @@ public:
 
 	void loadFromGeneratedLevel(GeneratedLevel &genLevel);
 	float getTime() const;
+	float getGameTime() const;
 	bool getPaused() const;
 	std::string getInteractText() const;
 

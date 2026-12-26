@@ -1,6 +1,7 @@
 #include "gui.hpp"
 #include "assets.hpp"
 #include "app.hpp"
+#include "string_utils.hpp"
 #include <unordered_map>
 
 static std::unordered_map<std::string, std::string> translations;
@@ -202,6 +203,25 @@ namespace gui {
 		nk_style_item background = nk_style_item_color(nk_rgba(0, 0, 0, alpha));
 		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
 		nk_begin(ctx, "transition", nk_rect(0, 0, w, h), NK_WINDOW_NO_SCROLLBAR);
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
+	void displayTimer(nk_context * ctx, int w, int h, float time) {
+		nk_style* s = &ctx->style;
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		UiZoom zoom = getUiZoom(w, h);
+		float zoomValue = getUiZoomValue(w, h);
+		float PADDING = 16.0f * zoomValue;
+		if(nk_begin(ctx, "timer", nk_rect(0, 0, w, h), 
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setRegularFont(ctx, zoom);
+			nk_layout_row_static(ctx, float(h) - PADDING, float(w) - PADDING, 1);
+			std::string timestr = str_utils::formatTime(time);
+			nk_label(ctx, timestr.c_str(), NK_TEXT_ALIGN_RIGHT | NK_TEXT_ALIGN_BOTTOM);
+			FONTS->popFont(ctx);
+		}
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 	}

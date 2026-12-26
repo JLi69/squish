@@ -299,6 +299,8 @@ void Game::update(float dt) {
 	processInput(levelUpdates);	
 
 	time += dt;
+	if(!player.isDead() && !level.lobby)
+		gameTime += dt;
 
 	bool playerCurrentlyDead = player.isDead();
 	updatePlayer(dt);

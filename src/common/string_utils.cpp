@@ -41,4 +41,13 @@ namespace str_utils {
 	std::string trim(const std::string &s) {
 		return ltrim(rtrim(s));
 	}
+
+	std::string formatTime(float t) {
+		int totalSeconds = int(t);
+		int seconds = totalSeconds % 60;
+		int minutes = (totalSeconds - seconds) / 60;
+		char str[32];
+		snprintf(str, 31, "%d:%02d", minutes, seconds);
+		return std::string(str);
+	}
 }
