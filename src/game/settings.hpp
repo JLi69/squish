@@ -1,5 +1,7 @@
 #pragma once
 
+const char SETTINGS_PATH[] = "settings.impfile";
+
 class GlobalSettings {
 	float volume = 1.0f;
 	bool fullscreen = false;

@@ -284,6 +284,7 @@ int main(int argc, char *argv[]) {
 	// Initialize the window
 	GLFWwindow *window = initWindow();
 	// Load settings
+	SETTINGS->loadFromFile(SETTINGS_PATH);
 	if(SETTINGS->getFullscreen())
 		glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, 1920, 1080, GLFW_DONT_CARE);
 
@@ -371,4 +372,5 @@ int main(int argc, char *argv[]) {
 	// Clean up
 	glfwTerminate();
 	SNDSRC->stopAll();
+	SETTINGS->saveToFile(SETTINGS_PATH);
 }

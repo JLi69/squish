@@ -212,4 +212,6 @@ void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *gl
 		gfx::Vao &vao = pair.second;
 		gfx::destroyVao(vao);
 	}
+
+	SETTINGS->saveToFile(SETTINGS_PATH);
 }
