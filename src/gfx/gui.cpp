@@ -115,7 +115,7 @@ namespace gui {
 			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
 	}
 
-	void displayGameOver(nk_context *ctx, int w, int h, int selected) {
+	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score) {
 		nk_style* s = &ctx->style;
 		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
@@ -135,6 +135,15 @@ namespace gui {
 			setTitleFont(ctx, zoom);
 			nk_layout_row_static(ctx, float(h) * 0.4f, float(w), 1);
 			nk_label(ctx, getText("game_over").c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			nk_layout_row_static(ctx, 32.0f * getUiZoomValue(w, h), float(w), 1);
+			setRegularFont(ctx, zoom);
+			char statsStr[128];
+			std::string formattedTime = str_utils::formatTime(time);
+			snprintf(statsStr, 127, getText("game_over_stats").c_str(), formattedTime.c_str(), score);
+			nk_label(ctx, statsStr, NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
 		}	
 

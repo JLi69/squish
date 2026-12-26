@@ -10,6 +10,7 @@
 	"quick_restart" = "Quick Restart";
 	"escape_pod" = "Return to Escape Pod";
 	"game_over_main_menu" = "Main Menu";
+	"game_over_stats" = "Time: %s, Score: %d";
 }
 
 "interact_text" {

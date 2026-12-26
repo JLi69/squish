@@ -40,6 +40,7 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 			SNDSRC->playid("laser");
 			initLevel("cave");
 			hud.setTransition(1.0f);
+			currentLevel++;
 			return;
 		}
 		else if(aboveTile == tile("computer").tileId || aboveTile == tile("computer_2").tileId) {
@@ -184,6 +185,8 @@ void Game::updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates) {
 			}
 			enemy->squish(particles);
 			enemy.reset();
+			if(!player.isDead())
+				enemiesKilled++;
 			continue;
 		}	
 

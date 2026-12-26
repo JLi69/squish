@@ -176,13 +176,16 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 			playerDeathTime = 0.0f;
 			return GO_TO_MAIN_MENU;
 		}
-		gui::displayGameOver(ctx, w, h, game.hud.selectedItem);
+		int selected = game.hud.selectedItem;
+		float gameTime = game.getGameTime();
+		int score = game.calculateScore();
+		gui::displayGameOver(ctx, w, h, selected, gameTime, score);
 		// Interact with the game over menu
 		const gui::Menu gameOverMenu = gui::generateGameOverMenu();
-		auto menuInteraction = gui::interactWithMenu(gameOverMenu, game.hud.selectedItem);
+		auto menuInteraction = gui::interactWithMenu(gameOverMenu, selected);
 		int newSelected = menuInteraction.first;
 		std::string action = menuInteraction.second;
-		if(newSelected != game.hud.selectedItem) {
+		if(newSelected != selected) {
 			SNDSRC->playid("click");
 			game.hud.selectedItem = newSelected;
 		}

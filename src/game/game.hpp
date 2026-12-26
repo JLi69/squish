@@ -48,6 +48,7 @@ class Game {
 	std::string interactText = "";
 	int currentDialog = 0;
 	std::mt19937 levelGenRand;
+	int currentLevel = 0, enemiesKilled = 0;
 
 	void movePlayer();
 	// Returns true if a block was able to be succesfully pushed
@@ -83,6 +84,7 @@ public:
 	void loadFromGeneratedLevel(GeneratedLevel &genLevel);
 	float getTime() const;
 	float getGameTime() const;
+	int calculateScore() const;
 	bool getPaused() const;
 	std::string getInteractText() const;
 

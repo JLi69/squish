@@ -41,6 +41,8 @@ void Game::restart() {
 	camera.pos = player.getDisplayPos();
 
 	gameTime = 0.0f;
+	currentLevel = 0;
+	enemiesKilled = 0;
 }
 
 void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
@@ -265,6 +267,13 @@ float Game::getTime() const {
 
 float Game::getGameTime() const {
 	return gameTime;
+}
+
+int Game::calculateScore() const {
+	int levelScore = std::max(currentLevel - 1, 0) * 50;
+	int enemiesScore = enemiesKilled * 5;
+	int gooCoinScore = player.gooCoins * 10;
+	return levelScore + enemiesScore + gooCoinScore;
 }
 
 bool Game::getPaused() const {

@@ -24,7 +24,7 @@ namespace gui {
 	float getUiZoomValue(int w, int h);
 
 	void displayPauseMenu(nk_context *ctx, int w, int h, int selected);
-	void displayGameOver(nk_context *ctx, int w, int h, int selected);
+	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 	void displayControls(nk_context *ctx, int w, int h);
 	void displayTransition(nk_context * ctx, int w, int h, float transition);
