@@ -141,6 +141,7 @@ void Game::updatePlayer(float dt) {
 		// If we can move and push blocks, update the player's position
 		player.activateTranslationAnimation(prevx, player.x, prevy, player.y);
 		level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
+		level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
 	}
 }
 

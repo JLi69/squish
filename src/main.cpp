@@ -241,6 +241,14 @@ EndScreenAction runGame(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw
 			settingsScreen(window, game, ctx, glfw);
 			begin = glfwGetTime();
 		}
+		else if(getKeyInputState(GLFW_KEY_M) == JUST_PRESSED
+			&& !game.getLevel().lobby && !game.getPaused() && !game.getPlayer().isDead()) {
+			// Open up the map
+			SNDSRC->pauseAll();
+			mapScreen(window, game, ctx, glfw);
+			begin = glfwGetTime();
+			SNDSRC->unpauseAll();
+		}
 
 		game.update(dt);
 		game.updateHud(dt);

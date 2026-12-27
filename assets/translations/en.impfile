@@ -53,7 +53,7 @@
 }
 
 "controls" {
-	"interact" = "(Z) - interact";
+	"map" = "(M) - map";
 	"bomb" = "(C) - place goo bomb";
 }
 
@@ -90,4 +90,9 @@
 "confirm" {
 	"confirm_yes" = "Yes";
 	"confirm_no" = "No";
+}
+
+"map" {
+	"map_title" = "> MAP";
+	"map_instructions" = "Arrow keys - move around, (M)/(Esc) - close map, (Z) - zoom in, (X) - zoom out";
 }

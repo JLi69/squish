@@ -89,6 +89,7 @@ void Game::initLevel(const std::string &type) {
 	LevelGenerator generator = levelGenerators.at(type);
 	GeneratedLevel genLevel = generator(levelGenRand);
 	loadFromGeneratedLevel(genLevel);
+	level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
 	tileVaos = getTileMapVaos(level);
 }
 
@@ -176,8 +177,10 @@ bool Game::pushBlocks(int prevx, int prevy, int &x, int &y) {
 				// Kill the player if crushed inside another tile
 				player.damage(player.getHealth());
 			}
-			else
+			else {
 				player.activateTranslationAnimation(prevPlayerX, player.x, prevPlayerY, player.y);
+				level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
+			}
 		}
 
 		// Push enemies

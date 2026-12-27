@@ -142,3 +142,9 @@
 	"path" = "assets/textures/ui/squish_title.png";
 	"flip" = "true";
 }
+
+"location" {
+	"target" = "texture2d";
+	"path" = "assets/textures/ui/location_marker.png";
+	"flip" = "true";
+}

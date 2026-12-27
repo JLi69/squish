@@ -19,3 +19,4 @@ std::string mainMenu(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *g
 void creditsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
 void storeWindowInfo(GLFWwindow *window);
 void settingsScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);
+void mapScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw);

@@ -188,7 +188,7 @@ namespace gui {
 
 	void displayControls(nk_context *ctx, int w, int h) {
 		std::vector<std::string> text = {
-			getText("interact"),
+			getText("map"),
 			getText("bomb"),
 		};
 

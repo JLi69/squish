@@ -30,6 +30,7 @@ LevelUpdate::LevelUpdate(int px, int py, LevelUpdateType update) {
 Level::Level(int lx, int by, int rx, int ty) {
 	floorTiles = TileMap(lx, by, rx, ty);
 	wallTiles = TileMap(lx, by, rx, ty);
+	discovered = std::vector<bool>(getWidth() * getHeight(), false);
 }
 
 void Level::setFloorTile(int x, int y, Tile tile) {
@@ -70,6 +71,22 @@ int Level::getBottomY() const {
 
 int Level::getTopY() const {
 	return std::max(floorTiles.getTopY(), wallTiles.getTopY());
+}
+
+int Level::getWidth() const {
+	int w = getRightX() - getLeftX() + 1;
+#ifdef DEBUG
+	assert(w > 0);
+#endif
+	return w;
+}
+
+int Level::getHeight() const {
+	int h = getTopY() - getBottomY() + 1;
+#ifdef DEBUG
+	assert(h > 0);
+#endif
+	return h;
 }
 
 void Level::addPushedBlock(int x, int y, int dirx, int diry, Tile tile) {
@@ -278,5 +295,36 @@ void Level::applyLevelUpdates(
 			break;
 		}
 		levelUpdates.pop();
+	}
+}
+
+bool Level::getDiscovered(int x, int y) const {
+	if(x < getLeftX() || x > getRightX())
+		return false;
+	if(y < getBottomY() || y > getTopY())
+		return false;
+	int index = (x - getLeftX()) + (y - getBottomY()) * getWidth();
+	return discovered.at(index);
+}
+
+void Level::discover(int x, int y) {
+	if(x < getLeftX() || x > getRightX())
+		return;
+	if(y < getBottomY() || y > getTopY())
+		return;
+	int index = (x - getLeftX()) + (y - getBottomY()) * getWidth();
+	discovered.at(index) = true;
+}
+
+void Level::discoverTiles(int x, int y, int radius) {
+	for(int dx = -radius; dx <= radius; dx++) {
+		for(int dy = -radius; dy <= radius; dy++) {
+			if(std::abs(dx) == radius || std::abs(dy) == radius)
+				continue;
+			int distSquared = dx * dx + dy * dy;
+			if(distSquared > radius * radius)
+				continue;
+			discover(x + dx, y + dy);
+		}
 	}
 }

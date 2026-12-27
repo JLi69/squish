@@ -8,6 +8,8 @@
 #include <set>
 #include <stack>
 
+constexpr int DISCOVER_RADIUS = 10;
+
 struct PushedTile {
 	// Vao that should be displayed for this tile
 	gfx::Vao vao;	
@@ -34,6 +36,8 @@ struct LevelUpdate {
 class Level {
 	TileMap floorTiles;
 	TileMap wallTiles;
+	// Stores which tiles are visible to the player
+	std::vector<bool> discovered;
 	std::map<std::pair<int, int>, PushedTile> pushedTiles;
 	std::map<std::pair<int, int>, float> distToPlayer;
 	std::map<std::pair<int, int>, float> distToPlayerThruTiles;
@@ -74,4 +78,10 @@ public:
 		std::set<std::pair<int, int>> &chunksToUpdate,
 		ParticleList &particles
 	);
+
+	bool getDiscovered(int x, int y) const;
+	// Mark a tile as visible for the map
+	void discover(int x, int y);
+	// 'Discovers' tiles around a position in a circle
+	void discoverTiles(int x, int y, int radius);
 };

@@ -59,7 +59,7 @@ static void displaySettingsGui(nk_context *ctx, int w, int h, int selected) {
 	auto instructions = generateInstructions();
 	
 	nk_style_push_style_item(ctx, &s->window.fixed_background, gui::TRANSPARENT);
-	float PADDING = 16.0f * zoomVal;
+	const float PADDING = 16.0f * zoomVal;
 	if(nk_begin(ctx, "game_over", nk_rect(PADDING, PADDING, w - 2.0f * PADDING, h - 2.0f * PADDING), 
 		NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {		
 		ctx->style.text.color = nk_rgb(255, 255, 255);
