@@ -37,6 +37,29 @@ struct HudData {
 	void updateGooCoinDisplay(float dt, unsigned int gooCoinCount);
 };
 
+struct GameObjective {
+	enum {
+		FIND_TELEPORTER,
+		POWER_UP_TELEPORTER,
+		SURVIVE,
+		ESCAPE,
+	} goal = FIND_TELEPORTER;
+	
+	const float SURVIVE_TIME = 90.0f;
+	const int TELEPORTER_CHARGES_REQUIRED = 5;
+
+	union {
+		int teleporterCharges = 0;
+		float timeLeft;
+	} data;
+
+	void reset();
+	std::string getText() const;
+	void nextObjective();
+	bool objectiveComplete() const;
+	void update(float dt);
+};
+
 class Game {
 	bool paused = false;
 	float time = 0.0f, gameTime = 0.0f;
@@ -44,6 +67,7 @@ class Game {
 	EnemyList enemies;
 	ParticleList particles;
 	Player player = Player(0, 0);
+	GameObjective currentObjective;
 	TileVaos tileVaos;
 	Camera2D camera = Camera2D();
 	std::string interactText = "";
@@ -78,6 +102,7 @@ public:
 	void updateChunkVaos();
 
 	Camera2D &getCamera();
+	const GameObjective &getObjective();
 
 	EnemyList &getEnemies();
 	ParticleList &getParticles();

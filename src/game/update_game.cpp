@@ -61,6 +61,25 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 			}
 			return;
 		}
+		else if(playerTile == tile("inactive_teleporter").tileId) {
+			LevelUpdate update 
+					= LevelUpdate(player.x, player.y, LevelUpdateType::TRANSFORM_FLOOR);
+			update.newTile = tile("teleporter");
+			levelUpdates.push(update);
+			SNDSRC->playid("zap");
+			currentObjective.nextObjective();
+			// Destroy all purple energy tiles
+			for(int x = level.getLeftX(); x <= level.getRightX(); x++) {
+				for(int y = level.getBottomY(); y <= level.getTopY(); y++) {
+					if(level.getWallTile(x, y).tileId != tile("purple_energy_block").tileId)
+						continue;
+					LevelUpdate destroy = LevelUpdate(x, y, LevelUpdateType::DESTROY);
+					levelUpdates.push(destroy);
+					SNDSRC->playid("dig", glm::vec3(x + 0.5f, y + 0.5f, 0.0f));
+				}
+			}
+			return;
+		}
 	}
 
 	// Drain the goo bar

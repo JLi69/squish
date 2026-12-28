@@ -163,6 +163,7 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		if(!game.getLevel().lobby) {
 			gui::displayControls(ctx, w, h);
 			gui::displayTimer(ctx, w, h, game.getGameTime());
+			gui::displayObjective(ctx, w, h, game.getObjective().getText());
 		}
 	}
 

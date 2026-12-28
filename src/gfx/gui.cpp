@@ -210,6 +210,26 @@ namespace gui {
 		nk_style_pop_style_item(ctx);
 	}
 
+	void displayObjective(nk_context *ctx, int w, int h, const std::string &text) {
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+		float zoomValue = getUiZoomValue(w, h);
+		const float PADDING = 8.0f * zoomValue;
+		float width = w - 2.0f * PADDING;
+		float height = 24.0f * float(text.size()) * zoomValue;
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		if(nk_begin(ctx, "objective", nk_rect(PADDING, PADDING, width, height), 
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {	
+			ctx->style.text.color = nk_rgb(255, 255, 255);
+			setSmallFont(ctx, zoom);
+			nk_layout_row_static(ctx, 14.0f * zoomValue, width - PADDING, 1);
+			nk_label(ctx, text.c_str(), NK_TEXT_ALIGN_RIGHT);
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
 	void displayTransition(nk_context * ctx, int w, int h, float transition) {	
 		nk_style* s = &ctx->style;
 		int alpha = int((1.0f - transition) * 255.0f);
@@ -510,7 +530,7 @@ namespace gui {
 		const nk_style_item background = nk_style_item_color(nk_rgba(50, 50, 50, 180));
 		nk_style_push_style_item(ctx, &s->window.fixed_background, background);
 		nk_begin(ctx, "confirm_background", nk_rect(0, 0, w, h), 
-			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND);
+			NK_WINDOW_NO_SCROLLBAR);
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 

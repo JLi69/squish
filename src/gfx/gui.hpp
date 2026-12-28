@@ -27,6 +27,7 @@ namespace gui {
 	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score);
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 	void displayControls(nk_context *ctx, int w, int h);
+	void displayObjective(nk_context *ctx, int w, int h, const std::string &text);
 	void displayTransition(nk_context * ctx, int w, int h, float transition);
 	void displayTimer(nk_context * ctx, int w, int h, float time);
 

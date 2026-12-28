@@ -16,6 +16,7 @@
 "interact_text" {
 	"goo_bar_full" = "Press Z to make a goo bomb.";
 	"use_teleporter" = "Press Z to use teleporter.";
+	"activate_teleporter" = "Press Z to activate teleporter.";
 }
 
 "computer_dialog" {
@@ -95,4 +96,11 @@
 "map" {
 	"map_title" = "> MAP";
 	"map_instructions" = "Arrow keys - move around, (M)/(Esc) - close map, (Z) - zoom in, (X) - zoom out";
+}
+
+"objectives" {
+	"find_teleporter" = "Objective: Find the teleporter.";
+	"charge_teleporter" = "Objective: Charge the teleporter (%d/%d)";
+	"survive_objective" = "Objective: Survive! (%ds)";
+	"escape_objective" = "Objective: Escape!";
 }

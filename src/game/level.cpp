@@ -291,7 +291,12 @@ void Level::applyLevelUpdates(
 					chunksToUpdate.insert(chunkpos);	
 				}
 			}
-		default:
+		case LevelUpdateType::TRANSFORM_FLOOR:
+			setFloorTile(update.position.x, update.position.y, update.newTile);
+			std::pair<int, int> chunkpos;
+			chunkpos.first = tileToChunkCoord(update.position.x);
+			chunkpos.second = tileToChunkCoord(update.position.y);
+			chunksToUpdate.insert(chunkpos);
 			break;
 		}
 		levelUpdates.pop();

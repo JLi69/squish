@@ -22,6 +22,7 @@ struct PushedTile {
 enum LevelUpdateType {
 	DESTROY,
 	TRANSFORM_WALL,
+	TRANSFORM_FLOOR,
 };
 
 struct LevelUpdate {

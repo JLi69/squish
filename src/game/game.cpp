@@ -43,6 +43,7 @@ void Game::restart() {
 	gameTime = 0.0f;
 	currentLevel = 0;
 	enemiesKilled = 0;
+	currentObjective.reset();
 }
 
 void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
@@ -90,6 +91,7 @@ void Game::initLevel(const std::string &type) {
 	GeneratedLevel genLevel = generator(levelGenRand);
 	loadFromGeneratedLevel(genLevel);
 	level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
+	currentObjective.reset();
 	tileVaos = getTileMapVaos(level);
 }
 
@@ -256,6 +258,10 @@ Camera2D &Game::getCamera() {
 	return camera;
 }
 
+const GameObjective &Game::getObjective() {
+	return currentObjective;
+}
+
 EnemyList &Game::getEnemies() {
 	return enemies;
 }
@@ -294,6 +300,11 @@ void Game::setInteractText() {
 		return;
 	}
 
+	if(playerTile == tile("inactive_teleporter").tileId) {
+		interactText = gui::getText("activate_teleporter");
+		return;
+	}
+
 	uint16_t aboveTile = level.getWallTile(player.x, player.y + 1).tileId;
 	if(aboveTile == tile("computer").tileId || aboveTile == tile("computer_2").tileId) {
 		char dialogKey[32];
@@ -317,4 +328,72 @@ void Game::clearVaos() {
 		gfx::destroyVao(vao);
 	}
 	tileVaos.clear();
+}
+
+void GameObjective::reset() {
+	goal = FIND_TELEPORTER;
+	data.teleporterCharges = 0;
+}
+
+bool GameObjective::objectiveComplete() const {
+	switch(goal) {
+	case FIND_TELEPORTER:
+		return false;
+	case POWER_UP_TELEPORTER:
+		return data.teleporterCharges >= TELEPORTER_CHARGES_REQUIRED;
+	case SURVIVE:
+		return data.timeLeft <= 0.0f;
+	case ESCAPE:
+		return true;
+	}
+	return false;
+}
+
+void GameObjective::nextObjective() {
+	switch(goal) {
+	case FIND_TELEPORTER:
+		goal = POWER_UP_TELEPORTER;
+		data.teleporterCharges = 0;
+		break;
+	case POWER_UP_TELEPORTER:
+		goal = SURVIVE;
+		data.timeLeft = SURVIVE_TIME;
+		break;
+	case SURVIVE:
+		goal = ESCAPE;
+		break;
+	default:
+		break;
+	}
+}
+
+std::string GameObjective::getText() const {
+	static char text[512];
+	switch(goal) {
+	case FIND_TELEPORTER:
+		return gui::getText("find_teleporter");
+	case POWER_UP_TELEPORTER:
+		snprintf(
+			text, 511,
+			gui::getText("charge_teleporter").c_str(), 
+			data.teleporterCharges, TELEPORTER_CHARGES_REQUIRED
+		);
+		return std::string(text);
+	case SURVIVE:
+		snprintf(
+			text, 511,
+			gui::getText("survive_objective").c_str(), 
+			data.timeLeft
+		);
+		return std::string(text);
+	case ESCAPE:
+		return gui::getText("escape_objective");
+	}
+	return "";
+}
+
+void GameObjective::update(float dt) {
+	if(goal != SURVIVE)
+		return;
+	data.timeLeft = std::max(data.timeLeft - dt, 0.0f);
 }
