@@ -4,7 +4,8 @@ Eyeball::Eyeball(int px, int py) {
 	initEnemy(px, py, "eyeball", enemies::DEFAULT_ENEMY_SCALE);
 
 	sprite.shadowScale = glm::vec2(1.1f, 0.4f);
-	sprite.shadowOffset = glm::vec2(0.0f, -0.14f);
+	sprite.shadowOffset = glm::vec2(0.0f, -0.135f);
+	sprite.offset.y += 0.005f;
 
 	moveEnemyTimer.interval = 0.6f;
 
