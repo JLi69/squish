@@ -31,16 +31,55 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 	if(player.isDead())
 		return;
 
+	// DEBUG KEYS
+#ifdef DEBUG
+	if(getKeyInputState(GLFW_KEY_F1) == JUST_PRESSED)
+		player.setGooBarValue(1.0f); // Fill up the goo bar	
+	if(getKeyInputState(GLFW_KEY_F2) == JUST_PRESSED) {
+		// Teleport the player to the teleporter
+		int px = 0, py = 0;
+		for(int x = level.getLeftX(); x <= level.getRightX(); x++) {
+			for(int y = level.getBottomY(); y <= level.getTopY(); y++) {
+				if(level.getFloorTile(x, y).tileId == tile("inactive_teleporter").tileId
+					|| level.getFloorTile(x, y).tileId == tile("teleporter").tileId) {
+					px = x;
+					py = y;
+					break;
+				}
+			}
+		}
+		player.x = px;
+		player.y = py;
+		level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
+		level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
+	}
+	// Skip to the next ojective
+	if(getKeyInputState(GLFW_KEY_F3) == JUST_PRESSED)
+		currentObjective.nextObjective();
+#endif
+
 	// Interact with tiles
 	if(getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
 		uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
 		uint16_t aboveTile = level.getWallTile(player.x, player.y + 1).tileId;
-		if(playerTile == tile("teleporter").tileId
-			&& level.lobby) {
-			SNDSRC->playid("laser");
-			initLevel("cave");
-			hud.setTransition(1.0f);
-			currentLevel++;
+		if(playerTile == tile("teleporter").tileId) {
+			// Can teleport
+			if(level.lobby || currentObjective.goal == GameObjective::ESCAPE) {
+				SNDSRC->playid("laser");
+				// Reset the player's goo bar
+				player.setGooBarValue(0.0f);
+				initLevel("cave");
+				hud.setTransition(1.0f);
+				currentLevel++;
+			}
+			else if(currentObjective.goal == GameObjective::POWER_UP_TELEPORTER) {
+				SNDSRC->playid("zap");
+				// Power up the teleporter
+				if(player.getGooBarProgress() == 1.0f) {
+					player.setGooBarValue(0.0f);
+					currentObjective.data.teleporterCharges++;
+				}
+			}	
 			return;
 		}
 		else if(aboveTile == tile("computer").tileId || aboveTile == tile("computer_2").tileId) {
@@ -265,6 +304,9 @@ void Game::updateParticles(float dt) {
 }
 
 void Game::update(float dt) {
+	if(currentObjective.objectiveComplete())
+		currentObjective.nextObjective();
+
 	if(confirmMenu.visible) {
 		gui::ConfirmationMenu::ConfirmAction action = confirmMenu.interact();
 		if(gui::ConfirmationMenu::canEnd(action))
@@ -330,8 +372,10 @@ void Game::update(float dt) {
 	processInput(levelUpdates);	
 
 	time += dt;
-	if(!player.isDead() && !level.lobby)
+	if(!player.isDead() && !level.lobby) {
 		gameTime += dt;
+		currentObjective.update(dt);
+	}
 
 	bool playerCurrentlyDead = player.isDead();
 	updatePlayer(dt);

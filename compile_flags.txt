@@ -2,3 +2,4 @@
 -iquotesrc/common
 -iquotesrc/game/
 -iquotesrc/gfx/
+-DDEBUG

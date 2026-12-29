@@ -168,8 +168,8 @@ void mapScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 	float normalizedX = float(playerx - level.getLeftX() + 0.5f) / width * 2.0f - 1.0f;
 	float normalizedY = float(playery - level.getBottomY() + 0.5f) / height * 2.0f - 1.0f;
 	// Center the map on the player's position
-	centerx = normalizedX * zoom * (float(tex.w) * ZOOM_PER_PIXEL);
-	centery = normalizedY * zoom * (float(tex.w) * ZOOM_PER_PIXEL);
+	centerx = normalizedX * zoom * (float(tex.w) * ZOOM_PER_PIXEL) / 2.0f;
+	centery = normalizedY * zoom * (float(tex.h) * ZOOM_PER_PIXEL) / 2.0f;
 
 	while(!glfwWindowShouldClose(window)) {	
 		float begin = glfwGetTime();

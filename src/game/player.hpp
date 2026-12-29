@@ -23,6 +23,7 @@ public:
 	int getHealth() const;
 	int getMaxHealth() const;
 	void damage(int amt);
+	void heal(int amt);
 	bool isDead() const;
 	void explode(ParticleList &particles);
 	Color getColor() const;

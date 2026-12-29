@@ -17,6 +17,10 @@
 	"goo_bar_full" = "Press Z to make a goo bomb.";
 	"use_teleporter" = "Press Z to use teleporter.";
 	"activate_teleporter" = "Press Z to activate teleporter.";
+	"no_goo" = "Not enough goo - fill up goo bar and come back.";
+	"energy_label" = "[ENERGY: %d%%]";
+	"power_up_teleporter" = "Press Z to charge teleporter.";
+	"survive_teleporter" = "Energizing - %ds left.";
 	"goo_bar_label" = "GOO BAR - %d%%";
 }
 

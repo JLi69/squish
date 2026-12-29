@@ -55,6 +55,11 @@ void Player::damage(int amt) {
 	}
 }
 
+void Player::heal(int amt) {
+	health += amt;
+	health = std::min(maxHealth, health);
+}
+
 bool Player::isDead() const {
 	return health <= 0;
 }

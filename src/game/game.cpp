@@ -296,8 +296,33 @@ std::pair<std::string, Color> Game::getInteractText() const {
 void Game::setInteractText() {
 	interactTextColor = colors::WHITE;
 	uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
-	if(level.lobby && playerTile == tile("teleporter").tileId) {
-		interactText = gui::getText("use_teleporter");
+	if(playerTile == tile("teleporter").tileId) {
+		if(level.lobby || currentObjective.goal == GameObjective::ESCAPE)
+			interactText = gui::getText("use_teleporter");
+		else if(currentObjective.goal == GameObjective::POWER_UP_TELEPORTER) {
+			if(player.getGooBarProgress() < 1.0f)
+				interactText = gui::getText("no_goo");
+			else
+				interactText = gui::getText("power_up_teleporter");
+			char text[256];
+			float charges = float(currentObjective.data.teleporterCharges);
+			float required = float(currentObjective.TELEPORTER_CHARGES_REQUIRED);
+			snprintf(
+				text, 255,
+				gui::getText("energy_label").c_str(),
+				int(charges / required * 100.0f)
+			);
+			interactText += " " + std::string(text);
+		}
+		else if(currentObjective.goal == GameObjective::SURVIVE) {
+			char text[256];
+			snprintf(
+				text, 255,
+				gui::getText("survive_teleporter").c_str(),
+				int(std::round(currentObjective.data.timeLeft))
+			);
+			interactText = std::string(text);
+		}
 		return;
 	}
 
@@ -346,7 +371,7 @@ bool GameObjective::objectiveComplete() const {
 	case SURVIVE:
 		return data.timeLeft <= 0.0f;
 	case ESCAPE:
-		return true;
+		return false;
 	}
 	return false;
 }
@@ -385,7 +410,7 @@ std::string GameObjective::getText() const {
 		snprintf(
 			text, 511,
 			gui::getText("survive_objective").c_str(), 
-			data.timeLeft
+			int(std::round(data.timeLeft))
 		);
 		return std::string(text);
 	case ESCAPE:
