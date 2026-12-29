@@ -289,11 +289,12 @@ bool Game::getPaused() const {
 	return paused;
 }
 
-std::string Game::getInteractText() const {
-	return interactText;
+std::pair<std::string, Color> Game::getInteractText() const {
+	return { interactText, interactTextColor };
 }
 
 void Game::setInteractText() {
+	interactTextColor = colors::WHITE;
 	uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
 	if(level.lobby && playerTile == tile("teleporter").tileId) {
 		interactText = gui::getText("use_teleporter");
@@ -314,6 +315,7 @@ void Game::setInteractText() {
 	}
 	
 	if(player.getGooBarProgress() >= 1.0f) {
+		interactTextColor = colors::GREEN;
 		interactText = gui::getText("goo_bar_full");
 		return;
 	}

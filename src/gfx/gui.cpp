@@ -159,7 +159,7 @@ namespace gui {
 			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");
 	}
 
-	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text) {
+	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text, Color color) {
 		if(text.empty())
 			return;
 
@@ -176,7 +176,8 @@ namespace gui {
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
 		if(nk_begin(ctx, "interact", nk_rect(0, 0, w, h),
 			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {	
-			ctx->style.text.color = nk_rgb(255, 255, 255);
+			ctx->style.text.color = 
+				nk_rgb(int(255.0f * color.r), int(255.0f * color.g), int(255.0f * color.b));
 			setRegularFont(ctx, zoom);
 			nk_layout_row_static(ctx, height, float(w), 1);
 			nk_label(ctx, text.c_str(), NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
