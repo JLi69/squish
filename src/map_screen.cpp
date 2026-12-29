@@ -180,11 +180,17 @@ void mapScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 			break;
 
 		// Zoom in/out
+		float rate = 1.0f;
 		if(isPressed(getKeyInputState(GLFW_KEY_Z)))
-			zoom *= std::pow(ZOOM_STEP, dt / ZOOM_RATE);
+			rate *= std::pow(ZOOM_STEP, dt / ZOOM_RATE);
 		if(isPressed(getKeyInputState(GLFW_KEY_X)))
-			zoom /= std::pow(ZOOM_STEP, dt / ZOOM_RATE);
+			rate /= std::pow(ZOOM_STEP, dt / ZOOM_RATE);
+		float prevZoom = zoom;
+		zoom *= rate;
 		zoom = std::max(std::min(zoom, MAX_ZOOM), MIN_ZOOM);
+		rate = zoom / prevZoom;
+		centerx *= rate;
+		centery *= rate;
 
 		// Pan around
 		if(isPressed(getKeyInputState(GLFW_KEY_DOWN)))
@@ -195,7 +201,7 @@ void mapScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 			centerx -= MOVE_SPEED * dt;
 		if(isPressed(getKeyInputState(GLFW_KEY_RIGHT)))
 			centerx += MOVE_SPEED * dt;
-		float width = 4.0f * zoom;
+		float width = 2.0f * zoom / START_ZOOM;
 		float height = width * resolution;
 		centerx = std::min(std::max(centerx, -width), width);
 		centery = std::min(std::max(centery, -height), height);
