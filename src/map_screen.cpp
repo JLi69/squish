@@ -195,7 +195,7 @@ void mapScreen(GLFWwindow *window, Game &game, nk_context *ctx, nk_glfw *glfw) {
 			centerx -= MOVE_SPEED * dt;
 		if(isPressed(getKeyInputState(GLFW_KEY_RIGHT)))
 			centerx += MOVE_SPEED * dt;
-		float width = 2.0f * zoom;
+		float width = 4.0f * zoom;
 		float height = width * resolution;
 		centerx = std::min(std::max(centerx, -width), width);
 		centery = std::min(std::max(centery, -height), height);
