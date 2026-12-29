@@ -17,6 +17,7 @@
 	"goo_bar_full" = "Press Z to make a goo bomb.";
 	"use_teleporter" = "Press Z to use teleporter.";
 	"activate_teleporter" = "Press Z to activate teleporter.";
+	"goo_bar_label" = "GOO BAR - %d%%";
 }
 
 "computer_dialog" {

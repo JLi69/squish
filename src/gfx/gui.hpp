@@ -28,6 +28,7 @@ namespace gui {
 	void displayInteractText(nk_context *ctx, int w, int h, const std::string &text);
 	void displayControls(nk_context *ctx, int w, int h);
 	void displayObjective(nk_context *ctx, int w, int h, const std::string &text);
+	void displayGooBarLabel(nk_context *ctx, int w, int h, float progress);
 	void displayTransition(nk_context * ctx, int w, int h, float transition);
 	void displayTimer(nk_context * ctx, int w, int h, float time);
 

@@ -230,6 +230,33 @@ namespace gui {
 		nk_style_pop_style_item(ctx);
 	}
 
+	void displayGooBarLabel(nk_context *ctx, int w, int h, float progress) {
+		nk_style* s = &ctx->style;
+		UiZoom zoom = getUiZoom(w, h);
+		// Position this above the goo bar, so calculate the goo bar's position
+		const float PADDING = 4.0f;
+		Transform gooBarTransform = getGooBarTransform(w, h);
+		glm::vec2 offset = gooBarTransform.pos - gui::getBottom(w, h);
+		float zoomVal = gui::getUiZoom(w, h);
+		float gooBarHeight = gooBarTransform.scale.y;
+		float height = h - offset.y - (gooBarHeight / 2.0f + PADDING) * zoomVal - 2.0f;
+		
+		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
+		if(nk_begin(ctx, "goo_bar_label", nk_rect(0, 0, w, h),
+			NK_WINDOW_NO_SCROLLBAR|NK_WINDOW_BACKGROUND)) {	
+			ctx->style.text.color = nk_rgb(0, 255, 0);
+			setSmallFont(ctx, zoom);
+			nk_layout_row_static(ctx, height, float(w), 1);
+			char text[512];
+			int perc = int(progress * 100.0f);
+			snprintf(text, 511, gui::getText("goo_bar_label").c_str(), perc);
+			nk_label(ctx, text, NK_TEXT_ALIGN_BOTTOM | NK_TEXT_ALIGN_CENTERED);
+			FONTS->popFont(ctx);
+		}
+		nk_end(ctx);
+		nk_style_pop_style_item(ctx);
+	}
+
 	void displayTransition(nk_context * ctx, int w, int h, float transition) {	
 		nk_style* s = &ctx->style;
 		int alpha = int((1.0f - transition) * 255.0f);

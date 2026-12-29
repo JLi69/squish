@@ -159,8 +159,11 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 	currentTime = game.getTime();
 
 	if(!game.getPlayer().isDead()) {
-		gui::displayInteractText(ctx, w, h, game.getInteractText());
+		std::string interactText = game.getInteractText();
+		gui::displayInteractText(ctx, w, h, interactText);
 		if(!game.getLevel().lobby) {
+			if(interactText.empty() && game.hud.showGooBarLabelTime > 0.0f)
+				gui::displayGooBarLabel(ctx, w, h, game.getPlayer().getGooBarProgress());
 			gui::displayControls(ctx, w, h);
 			gui::displayTimer(ctx, w, h, game.getGameTime());
 			gui::displayObjective(ctx, w, h, game.getObjective().getText());

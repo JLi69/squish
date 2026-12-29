@@ -14,6 +14,10 @@ void HudData::updateDisplayGooBar(float dt, float gooBarProgress) {
 		displayGooBarProgress -= std::min(dt * speed, diff);
 	}
 
+	if(displayGooBarProgress < gooBarProgress)
+		showGooBarLabelTime = 1.0f;
+	else
+		showGooBarLabelTime = std::max(showGooBarLabelTime - dt, 0.0f);
 	displayGooBarProgress = std::clamp(displayGooBarProgress, 0.0f, 1.0f);
 }
 
