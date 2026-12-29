@@ -42,3 +42,9 @@
 	"pitch" = "2.0";
 	"gain" = "0.5";
 }
+
+"alarm" {
+	"path" = "assets/sfx/alarm.wav";
+	"pitch" = "1.0";
+	"gain" = "0.15";
+}

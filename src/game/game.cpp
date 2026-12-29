@@ -295,6 +295,18 @@ std::pair<std::string, Color> Game::getInteractText() const {
 
 void Game::setInteractText() {
 	interactTextColor = colors::WHITE;
+	if(hud.showEnemyWaveWarningTime > 0.0f) {
+		if(hud.showEnemyWaveWarningTime > 4.0f) {
+			interactText = gui::getText("wave_incoming");
+			interactTextColor = colors::RED;
+		}
+		else if(hud.showEnemyWaveWarningTime > 2.0f)
+			interactText = gui::getText("wave_tutorial_1");
+		else
+			interactText = gui::getText("wave_tutorial_2");
+		return;
+	}
+
 	uint16_t playerTile = level.getFloorTile(player.x, player.y).tileId;
 	if(playerTile == tile("teleporter").tileId) {
 		if(level.lobby || currentObjective.goal == GameObjective::ESCAPE)

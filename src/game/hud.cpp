@@ -58,4 +58,6 @@ void Game::updateHud(float dt) {
 	hud.gooBombScale = std::max(1.0f, hud.gooBombScale - dt * 0.75f);
 	hud.gooCoinScale = std::max(1.0f, hud.gooCoinScale - dt * 0.75f);
 	hud.transitionTimer = std::min(hud.transitionTimer + dt, hud.transitionLength);
+
+	hud.showEnemyWaveWarningTime = std::max(0.0f, hud.showEnemyWaveWarningTime - dt);
 }

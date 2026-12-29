@@ -30,6 +30,7 @@ struct HudData {
 	float transitionLength = 0.0f;
 	float transitionTimer = 0.0f;
 	float showGooBarLabelTime = 0.0f;
+	float showEnemyWaveWarningTime = 0.0f;
 	int selectedItem = 0;
 	void setTransition(float length);
 	// Returns a value between 0.0 and 1.0

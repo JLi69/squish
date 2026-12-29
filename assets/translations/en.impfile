@@ -22,6 +22,9 @@
 	"power_up_teleporter" = "Press Z to charge teleporter.";
 	"survive_teleporter" = "Energizing - %ds left.";
 	"goo_bar_label" = "GOO BAR - %d%%";
+	"wave_incoming" = "WARNING: ENEMY WAVE INCOMING!";
+	"wave_tutorial_1" = "Fill up your goo bar.";
+	"wave_tutorial_2" = "Then return to the teleporter to charge it.";
 }
 
 "computer_dialog" {

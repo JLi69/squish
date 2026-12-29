@@ -106,7 +106,9 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 			update.newTile = tile("teleporter");
 			levelUpdates.push(update);
 			SNDSRC->playid("zap");
+			SNDSRC->playid("alarm");
 			currentObjective.nextObjective();
+			hud.showEnemyWaveWarningTime = 10.0f;
 			// Destroy all purple energy tiles
 			for(int x = level.getLeftX(); x <= level.getRightX(); x++) {
 				for(int y = level.getBottomY(); y <= level.getTopY(); y++) {
