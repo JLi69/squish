@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <unordered_map>
+#include <stb_image/stb_image.h>
 
 #ifdef DEBUG
 #define WINDOW_TITLE "Squish (DEBUG)"
@@ -73,6 +74,16 @@ GLFWwindow *initWindow() {
 	glfwSwapInterval(1);
 	glfwSetWindowSizeCallback(window, handleWindowResize);
 	glfwSetKeyCallback(window, handleKeyInput);
+
+	// Set icon of window
+	int channels;
+	GLFWimage icon[1];
+	icon->pixels = nullptr;
+	icon->pixels = stbi_load("assets/icon.png", &icon->width, &icon->height, &channels, 0);
+	if(!icon->pixels)
+		die("Failed to load icon.png!");
+	glfwSetWindowIcon(window, 1, icon);
+	stbi_image_free(icon->pixels); // Free icon data
 
 	// Initialize glad
 	if(!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
