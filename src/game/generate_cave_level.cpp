@@ -15,11 +15,11 @@ const EnemySpawnWeights CAVE_ENEMIES = {
 };
 
 const EnemySpawnWeights CAVE_WAVE_WEIGHTS = {
-	{ 2, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
+	{ 3, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
 	{ 3, [](int x, int y) { return std::make_unique<Snake>(x, y); } },
 	{ 4, [](int x, int y) { return std::make_unique<Bug>(x, y); } },
 	{ 3, [](int x, int y) { return std::make_unique<Eyeball>(x, y); } },
-	{ 3, [](int x, int y) { return std::make_unique<SkeletonWarrior>(x, y); } },
+	{ 2, [](int x, int y) { return std::make_unique<SkeletonWarrior>(x, y); } },
 	{ 5, [](int x, int y) { return std::make_unique<BlueSlime>(x, y); } },
 };
 
