@@ -94,6 +94,8 @@ void Enemy::update(float dt) {
 
 	damageTimer = std::max(damageTimer - dt, 0.0f);
 	sprite.color = getColor();
+	if(sprite.multColor.a < 1.0f)
+		sprite.multColor.a = std::min(sprite.multColor.a + dt * 2.0f, 1.0f);
 	sprite.multColor = getMultColor();
 }
 
@@ -332,5 +334,8 @@ Color Enemy::getColor() const {
 
 Color Enemy::getMultColor() const {
 	float t = damageTimer / ENEMY_DAMAGE_FLASH_TIME;
-	return Color(1.0f, 0.4f, 0.4f, 1.0f) * t + colors::WHITE * (1.0f - t);
+	Color col = Color(1.0f, 0.4f, 0.4f, 1.0f) * t + colors::WHITE * (1.0f - t);
+	// Alpha
+	col.a = sprite.multColor.a;
+	return col;
 }

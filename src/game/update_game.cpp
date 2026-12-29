@@ -109,6 +109,7 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 			SNDSRC->playid("alarm");
 			currentObjective.nextObjective();
 			hud.showEnemyWaveWarningTime = 10.0f;
+			waveTimer = 5.0f;
 			// Destroy all purple energy tiles
 			for(int x = level.getLeftX(); x <= level.getRightX(); x++) {
 				for(int y = level.getBottomY(); y <= level.getTopY(); y++) {
@@ -398,6 +399,9 @@ void Game::update(float dt) {
 
 	cleanupList(enemies);
 	cleanupList(particles);
+
+	// Spawn in new enemies
+	spawnWave(dt);
 
 	// The player just died
 	if(!playerCurrentlyDead && player.isDead()) {

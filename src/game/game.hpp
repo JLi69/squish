@@ -47,8 +47,8 @@ struct GameObjective {
 		ESCAPE,
 	} goal = FIND_TELEPORTER;
 	
-	const float SURVIVE_TIME = 90.0f;
-	const int TELEPORTER_CHARGES_REQUIRED = 5;
+	const float SURVIVE_TIME = 75.0f;
+	const int TELEPORTER_CHARGES_REQUIRED = 3;
 
 	union {
 		int teleporterCharges = 0;
@@ -87,8 +87,14 @@ class Game {
 	void updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates);
 	void updateParticles(float dt);
 
-	std::stack<std::pair<int, int>> chunksToUpdate;
 	void setInteractText();
+
+	float waveTimer = 0.0f;
+	EnemySpawnWeights waveWeights;
+	void spawnWave(float dt);
+	void spawnEnemy(std::unique_ptr<Enemy> enemy);
+
+	std::stack<std::pair<int, int>> chunksToUpdate;
 public:
 	HudData hud;
 	gui::ConfirmationMenu confirmMenu;

@@ -1,6 +1,10 @@
 #include "game.hpp"
 #include "app.hpp"
 #include "gui.hpp"
+#include "audio.hpp"
+#include "random_utils.hpp"
+#include "enemies/enemies.hpp"
+#include "bomb.hpp"
 #include <set>
 #include <glm/gtc/matrix_transform.hpp>
 #include <random>
@@ -92,6 +96,7 @@ void Game::initLevel(const std::string &type) {
 	loadFromGeneratedLevel(genLevel);
 	level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
 	currentObjective.reset();
+	waveWeights = genLevel.waveWeights;
 	tileVaos = getTileMapVaos(level);
 }
 
@@ -367,6 +372,81 @@ void Game::clearVaos() {
 		gfx::destroyVao(vao);
 	}
 	tileVaos.clear();
+}
+
+void Game::spawnEnemy(std::unique_ptr<Enemy> enemy) {
+	// Set the enemy's alpha to be 0 so that we have a spawn in animation
+	enemy->sprite.multColor.a = 0.0f;
+	// Play a spawn in sound effect
+	SNDSRC->playid("laser", glm::vec3(enemy->getDisplayPos(), 0.0f), 1.0f);
+	enemies.push_back(std::move(enemy));
+}
+
+void Game::spawnWave(float dt) {
+	if(player.isDead())
+		return;
+	if(waveWeights.empty())
+		return;
+	if(currentObjective.goal == GameObjective::FIND_TELEPORTER)
+		return;
+
+	waveTimer -= dt;
+	if(waveTimer > 0.0f)
+		return;
+	waveTimer = randf_range(10.0f, 15.0f);
+	int count = rand() % 3 + 2; // Spawn between 2 and 4 enemies
+	
+	std::set<std::pair<int, int>> enemyPositions;
+	for(const auto &enemy : enemies)
+		enemyPositions.insert({ enemy->x, enemy->y });
+
+	// Find the locations that we can spawn enemies in
+	std::vector<std::pair<int, int>> locations;
+	int locationCount = 0;
+	for(int x = player.x - MAX_PLAYER_DIST_DEPTH; x <= player.x + MAX_PLAYER_DIST_DEPTH; x++) {
+		for(int y = player.y - MAX_PLAYER_DIST_DEPTH; y <= player.y + MAX_PLAYER_DIST_DEPTH; y++) {
+			if(level.getDistToPlayer(x, y) >= MAX_PLAYER_DIST_DEPTH)
+				continue;
+			// Do not spawn enemies too close to the player
+			int dist = std::abs(x - player.x) + std::abs(y - player.y);
+			if(dist <= 4)
+				continue;
+			locationCount++;
+			if(enemyPositions.count({ x, y }))
+				continue;
+			locations.push_back({ x, y });
+		}
+	}
+
+	int occupiedSpaces = locationCount - locations.size();
+	if(occupiedSpaces * 12 > locationCount)
+		return;
+
+	// No place to spawn any enemies, just drop a goo bomb on top of the player
+	if(locationCount == 0) {
+		spawnEnemy(std::make_unique<Bomb>(player.x, player.y));
+		return;
+	}
+
+	for(int i = 0; i < count; i++) {
+		if(locations.empty())
+			break;
+		auto randEnemy = getRandEnemy(waveWeights, rand());
+		int index = rand() % locations.size();
+		std::pair<int, int> position = locations.at(index);
+		locations.at(index) = locations.at(locations.size() - 1);
+		locations.pop_back();
+		auto enemy = randEnemy(position.first, position.second);
+		// Double the health of about 1 in 2 enemies in the survive/escape phases
+		if(currentObjective.goal == GameObjective::SURVIVE
+			|| currentObjective.goal == GameObjective::ESCAPE) {
+			if(rand() % 2 == 0) {
+				enemy->maxHealth *= 2;
+				enemy->health *= 2;
+			}
+		}
+		spawnEnemy(std::move(enemy));
+	}
 }
 
 void GameObjective::reset() {
