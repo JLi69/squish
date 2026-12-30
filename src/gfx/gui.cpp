@@ -118,7 +118,7 @@ namespace gui {
 		resetMenuTitle();
 	}
 
-	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score) {
+	void displayGameOver(nk_context *ctx, int w, int h, int selected, float time, int score, bool endOfDemo) {
 		nk_style* s = &ctx->style;
 		UiZoom zoom = getUiZoom(w, h);
 		nk_style_push_style_item(ctx, &s->window.fixed_background, TRANSPARENT);
@@ -148,12 +148,21 @@ namespace gui {
 			snprintf(statsStr, 127, getText("game_over_stats").c_str(), formattedTime.c_str(), score);
 			nk_label(ctx, statsStr, NK_TEXT_ALIGN_CENTERED);
 			FONTS->popFont(ctx);
+
+			if(endOfDemo) {
+				setSmallFont(ctx, zoom);
+				nk_label(ctx, getText("end_of_demo").c_str(), NK_TEXT_ALIGN_CENTERED);
+				FONTS->popFont(ctx);
+			}
 		}	
 
 		nk_end(ctx);
 		nk_style_pop_style_item(ctx);
 
 		struct nk_rect menuRect = nk_rect(0, float(h) * 0.5f, w, float(h) * 0.5f);
+		if(endOfDemo) {
+			menuRect.y += 24.0f * getUiZoomValue(w, h);
+		}
 		Menu gameOverMenu = generateGameOverMenu();
 		displayMenu(ctx, gameOverMenu, selected, menuRect,
 			NK_TEXT_ALIGN_CENTERED, 0, zoom, "> %s <");

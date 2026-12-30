@@ -11,6 +11,7 @@
 	"escape_pod" = "Return to Escape Pod";
 	"game_over_main_menu" = "Main Menu";
 	"game_over_stats" = "Time: %s, Score: %d";
+	"end_of_demo" = "Congrats, you've reached the end of the demo! More updates soon!"
 }
 
 "interact_text" {

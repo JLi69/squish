@@ -186,7 +186,8 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		int selected = game.hud.selectedItem;
 		float gameTime = game.getGameTime();
 		int score = game.calculateScore();
-		gui::displayGameOver(ctx, w, h, selected, gameTime, score);
+		bool end = game.getCurrentLevel() >= LAST_LEVEL;
+		gui::displayGameOver(ctx, w, h, selected, gameTime, score, end);
 		// Interact with the game over menu
 		const gui::Menu gameOverMenu = gui::generateGameOverMenu();
 		auto menuInteraction = gui::interactWithMenu(gameOverMenu, selected);

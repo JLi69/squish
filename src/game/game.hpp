@@ -11,6 +11,7 @@
 #include "gui.hpp"
 
 const int MAX_PLAYER_DIST_DEPTH = 16;
+constexpr int LAST_LEVEL = 4;
 
 struct Camera2D {
 	const float MIN_FOLLOW_DIST = 0.05f;
@@ -105,6 +106,7 @@ public:
 	Player &getPlayer();
 	const TileVaos &getTileVaos() const;
 	void initLevel(const std::string &type);
+	int getCurrentLevel() const;
 
 	void update(float dt);
 	void updateHud(float dt);

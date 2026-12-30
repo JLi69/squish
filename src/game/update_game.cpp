@@ -65,12 +65,17 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 		if(playerTile == tile("teleporter").tileId) {
 			// Can teleport
 			if(level.lobby || currentObjective.goal == GameObjective::ESCAPE) {
+				currentLevel++;
+				// Reached the end of the demo, kill the player
+				if(currentLevel >= LAST_LEVEL) {
+					player.damage(player.getHealth());
+					return;
+				}
 				SNDSRC->playid("laser");
 				// Reset the player's goo bar
 				player.setGooBarValue(0.0f);
 				initLevel("cave");
 				hud.setTransition(1.0f);
-				currentLevel++;
 			}
 			else if(currentObjective.goal == GameObjective::POWER_UP_TELEPORTER) {
 				SNDSRC->playid("zap");
@@ -371,6 +376,7 @@ void Game::update(float dt) {
 	}
 	hud.showSettings = false;
 
+	bool playerCurrentlyDead = player.isDead();
 	std::stack<LevelUpdate> levelUpdates;
 	processInput(levelUpdates);	
 
@@ -380,7 +386,6 @@ void Game::update(float dt) {
 		currentObjective.update(dt);
 	}
 
-	bool playerCurrentlyDead = player.isDead();
 	updatePlayer(dt);
 
 	std::set<std::pair<int ,int>> chunkUpdateList;
