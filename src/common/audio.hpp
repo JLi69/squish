@@ -84,6 +84,7 @@ namespace audio {
 		void pauseAll();
 		void unpauseAll();
 		void stopAll();
+		void stopPausable();
 		void cleanupSources();
 		unsigned int sourceCount() const;
 	};

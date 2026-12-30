@@ -457,6 +457,10 @@ int Game::getCurrentLevel() const {
 	return currentLevel;
 }
 
+void Game::setCurrentLevel(int level) {
+	currentLevel = level;
+}
+
 void GameObjective::reset() {
 	goal = FIND_TELEPORTER;
 	data.teleporterCharges = 0;

@@ -314,8 +314,14 @@ void Enemy::tryPushing(int dirx, int diry) {
 bool Enemy::activatePushing(const Level &level) {
 	if(!pushActionActive)
 		return false;
-	
+
 	pushActionActive = false;
+	if(level.getWallTile(x + dirx, y + diry).isEmpty())
+		return false;
+
+	if(!level.getWallTile(x + dirx, y + diry).canPush)
+		return false;
+	
 	return true;
 }
 

@@ -78,9 +78,9 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 				hud.setTransition(1.0f);
 			}
 			else if(currentObjective.goal == GameObjective::POWER_UP_TELEPORTER) {
-				SNDSRC->playid("zap");
 				// Power up the teleporter
 				if(player.getGooBarProgress() == 1.0f) {
+					SNDSRC->playid("zap");
 					player.setGooBarValue(0.0f);
 					currentObjective.data.teleporterCharges++;
 				}
