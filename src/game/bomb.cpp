@@ -1,5 +1,7 @@
 #include "bomb.hpp"
 #include "audio.hpp"
+#define _USE_MATH_DEFINES
+#include <cmath>
 
 const float BOMB_EXPLOSION_TIME = 2.0f;
 const float POWER = 2.0f;
