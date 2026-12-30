@@ -1,10 +1,10 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
 #include "gui.hpp"
 #include "assets.hpp"
 #include "app.hpp"
 #include "string_utils.hpp"
 #include <unordered_map>
-#define _USE_MATH_DEFINES
-#include <cmath>
 
 static std::unordered_map<std::string, std::string> translations;
 static std::string menuTitle = "menu";
