@@ -1,7 +1,7 @@
-#include "particles.hpp"
-#include "random_utils.hpp"
 #define _USE_MATH_DEFINES
 #include <cmath>
+#include "particles.hpp"
+#include "random_utils.hpp"
 
 void Particle::update(float dt) {
 	time += dt;
