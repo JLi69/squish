@@ -47,7 +47,7 @@ struct GameObjective {
 		ESCAPE,
 	} goal = FIND_TELEPORTER;
 	
-	const float SURVIVE_TIME = 75.0f;
+	const float SURVIVE_TIME = 60.0f;
 	const int TELEPORTER_CHARGES_REQUIRED = 3;
 
 	union {

@@ -62,8 +62,11 @@ void Eyeball::updateDir(const Level &level, const Player &player) {
 		if(dist <= int(std::ceil(maxPursueDist)) && !blocked && blocksInBetween <= 1) {	
 			setDir(dx, dy);
 			// Try to push a block
-			if(!level.getWallTile(x + dx, y + dy).isEmpty())
+			if(!level.getWallTile(x + dx, y + dy).isEmpty()) {
 				tryPushing(dx, dy);
+				// Reset the attack timer
+				attackTimer.currentTime = attackTimer.interval;
+			}
 			return;	
 		}
 	}

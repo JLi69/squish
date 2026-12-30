@@ -387,6 +387,10 @@ void Game::update(float dt) {
 	level.updatePushedTiles(dt, chunkUpdateList);
 
 	updateEnemies(dt, levelUpdates);
+	if(!level.getWallTile(player.x, player.y).isEmpty() && !player.isDead()) {
+		SNDSRC->playid("dig", glm::vec3(player.getDisplayPos(), 0.0f));
+		levelUpdates.push(LevelUpdate(player.x, player.y, LevelUpdateType::DESTROY));
+	}
 	level.applyLevelUpdates(levelUpdates, chunkUpdateList, particles);
 	updateParticles(dt);
 

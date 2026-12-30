@@ -182,7 +182,7 @@ bool Game::pushBlocks(int prevx, int prevy, int &x, int &y) {
 				player.x = prevPlayerX;
 				player.y = prevPlayerY;
 				// Kill the player if crushed inside another tile
-				player.damage(player.getHealth());
+				player.damage(2);
 			}
 			else {
 				player.activateTranslationAnimation(prevPlayerX, player.x, prevPlayerY, player.y);
@@ -393,8 +393,12 @@ void Game::spawnWave(float dt) {
 	waveTimer -= dt;
 	if(waveTimer > 0.0f)
 		return;
-	waveTimer = randf_range(10.0f, 15.0f);
+	waveTimer = randf_range(12.0f, 16.0f);
+	if(currentObjective.goal == GameObjective::SURVIVE
+		|| currentObjective.goal == GameObjective::ESCAPE)
+		waveTimer *= 0.75f;
 	int count = rand() % 3 + 2; // Spawn between 2 and 4 enemies
+	waveTimer += std::max(0.0f, float(count) - 2.0f);
 	
 	std::set<std::pair<int, int>> enemyPositions;
 	for(const auto &enemy : enemies)
