@@ -1,6 +1,6 @@
 #!/bin/sh
 
-DIR=release/squish_linux/
+DIR=release_files/squish_linux/
 
 if [ -e $DIR ] 
 then
