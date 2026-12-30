@@ -10,11 +10,11 @@ namespace audio {
 	//Sound device singleton
 	class SoundDevice {
 		SoundDevice();
-		~SoundDevice();
 		ALCdevice* device;
 		ALCcontext* ctx;
 	public:
 		static SoundDevice* get();
+		void cleanup() const;
 	};
 
 	struct SfxMetaData {
@@ -43,6 +43,7 @@ namespace audio {
 		//Returns the buffer of the sound effect added
 		ALuint addSfx(const std::string &name, const SfxMetaData &metadata);
 		void importFromFile(const char *path);
+		void cleanup() const;
 		//SfxManager must contain sfxid otherwise the program will crash
 		ALuint getBuffer(const std::string &sfxid);
 		const Sfx& getSfx(const std::string &sfxid);

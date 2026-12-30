@@ -4,12 +4,12 @@
 #include <dr_wav/dr_wav.h>
 
 namespace audio {
-	SoundDevice::~SoundDevice()
+	void SoundDevice::cleanup() const
 	{
 		if(!alcMakeContextCurrent(NULL))
 			die("Failed to unset OpenAL context!\n");
 		alcDestroyContext(ctx);
-		if(ctx)
+		if(alcGetCurrentContext())
 			die("Failed to destroy OpenAL Context!\n");
 		if(!alcCloseDevice(device))
 			die("Failed to close device!\n");
@@ -141,6 +141,18 @@ namespace audio {
 		drwav_uninit(&wav);
 
 		return buffer;
+	}
+
+	void SfxManager::cleanup() const 
+	{
+		std::vector<ALuint> buffers;
+		for(const auto &pair : sfx) {
+			ALuint buf = pair.second.buffer;
+			buffers.push_back(buf);
+		}
+		if(buffers.empty())
+			return;
+		alDeleteBuffers(buffers.size(), &buffers[0]);
 	}
 
 	void SfxManager::importFromFile(const char *path)

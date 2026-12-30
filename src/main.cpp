@@ -395,5 +395,8 @@ int main(int argc, char *argv[]) {
 	// Clean up
 	glfwTerminate();
 	SNDSRC->stopAll();
+	SNDSRC->cleanupSources();
+	audio::SfxManager::get()->cleanup();
+	audio::SoundDevice::get()->cleanup();
 	SETTINGS->saveToFile(SETTINGS_PATH);
 }
