@@ -110,11 +110,13 @@ public:
 	void updateHud(float dt);
 	void updateChunkVaos();
 
+	void setCurrentLevel(int level);
+
 	Camera2D &getCamera();
 	const GameObjective &getObjective();
 
 	EnemyList &getEnemies();
-	ParticleList &getParticles();
+	ParticleList &getParticles();	
 
 	void loadFromGeneratedLevel(GeneratedLevel &genLevel);
 	float getTime() const;

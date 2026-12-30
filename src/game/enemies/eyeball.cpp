@@ -15,6 +15,8 @@ Eyeball::Eyeball(int px, int py) {
 
 	minGooCoin = 3;
 	maxGooCoin = 5;
+
+	gooAmt *= 1.5f;
 }
 
 void Eyeball::updateDir(const Level &level, const Player &player) {

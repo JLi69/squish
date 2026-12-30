@@ -453,6 +453,10 @@ void Game::spawnWave(float dt) {
 	}
 }
 
+void Game::setCurrentLevel(int level) {
+	currentLevel = level;
+}
+
 void GameObjective::reset() {
 	goal = FIND_TELEPORTER;
 	data.teleporterCharges = 0;

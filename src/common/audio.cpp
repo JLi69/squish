@@ -340,6 +340,15 @@ namespace audio {
 			source.stop();
 	}
 
+	void SoundSourceManager::stopPausable()
+	{
+		for(auto &source : sources) {
+			if(!source.pausable)
+				continue;
+			source.stop();
+		}
+	}
+
 	unsigned int SoundSourceManager::sourceCount() const {
 		return sources.size();
 	}

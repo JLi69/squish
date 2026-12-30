@@ -193,12 +193,12 @@ EndScreenAction displayNkGui(Game &game, nk_context *ctx, int w, int h) {
 		int newSelected = menuInteraction.first;
 		std::string action = menuInteraction.second;
 		if(newSelected != selected) {
-			SNDSRC->playid("click");
+			SNDSRC->playidNoPause("click");
 			game.hud.selectedItem = newSelected;
 		}
 
 		if(!action.empty()) {
-			SNDSRC->playid("click");
+			SNDSRC->playidNoPause("click");
 			playerDeathTime = 0.0f;
 		}
 
@@ -350,6 +350,7 @@ int main(int argc, char *argv[]) {
 		switch(currentScreen) {
 		case GAME:
 			endScreenAction = runGame(window, game, ctx, &glfw);
+			SNDSRC->stopPausable();
 			switch(endScreenAction) {
 			case GO_TO_MAIN_MENU:
 				currentScreen = MAIN_MENU;
@@ -362,6 +363,7 @@ int main(int argc, char *argv[]) {
 			default:
 				game.restart();
 				game.initLevel("cave");
+				game.setCurrentLevel(1);
 				break;
 			}
 			break;
