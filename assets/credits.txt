@@ -1,10 +1,11 @@
 Squish
 ------
-By NullptrError
+By NullptrError (Programming, Artwork)
 License: GPLv3.0
 (c) 2026, some rights reserved
 
-No Generative AI was used to make this game.
+No Generative AI was used to make artwork for this game,
+and this game was not vibe coded.
 
 THIRD PARTY LIBRARIES USED
 --------------------------

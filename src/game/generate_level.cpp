@@ -46,8 +46,13 @@ GeneratedLevel genTestLevel() {
 	testLevel.setWallTile(2, 0, "free_item");
 	testLevel.setWallTile(2, 2, "item");
 
+	testLevel.setFloorTile(3, 3, "inactive_teleporter");
+
 	genLevel.spawnEnemy(std::make_unique<SkeletonWarrior>(-3, 0));
 	genLevel.level = testLevel;
+	genLevel.waveWeights = {
+		{ 1, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
+	};
 
 	return genLevel;
 }
