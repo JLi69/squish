@@ -52,3 +52,27 @@ mingw32-make -j$(nproc)
 # Build the release version
 mingw32-make release -j$(nproc)
 ```
+
+## Licensing
+
+Source code and shaders are released under the GPLv3 license. That means you
+can use it for any purpose, such as modding or making your own game as long
+as that game is also released under the GPLv3 license and has its source
+code available to the public.
+
+Third party assets are still under the license they were originally specified
+as.
+
+The artwork/characters I made however, unless otherwise stated (such as coming from
+a previous project in which I licensed it differently), I reserve all the rights to.
+I'm fine if you use it for non-commercial fan content or for certain
+projects (like a monetized YouTube video) but I am not okay with my artwork
+being used in most other commercial projects (such as releasing a copy of this
+game with all my artwork included for purchase on a platform like Steam) 
+without my permission.
+
+## Credits
+
+By NullptrError
+
+For more detailed credits, see `assets/credits.txt`.
