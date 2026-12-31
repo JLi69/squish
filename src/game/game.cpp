@@ -382,6 +382,16 @@ void Game::spawnEnemy(std::unique_ptr<Enemy> enemy) {
 	enemies.push_back(std::move(enemy));
 }
 
+static std::pair<int, int> getRandLocation(std::vector<std::pair<int, int>> &locations) {
+	if(locations.empty())
+		return { 0, 0 };
+	int index = rand() % locations.size();
+	std::pair<int, int> position = locations.at(index);
+	locations.at(index) = locations.at(locations.size() - 1);
+	locations.pop_back();
+	return position;
+}
+
 void Game::spawnWave(float dt) {
 	if(player.isDead())
 		return;
@@ -405,26 +415,56 @@ void Game::spawnWave(float dt) {
 		enemyPositions.insert({ enemy->x, enemy->y });
 
 	// Find the locations that we can spawn enemies in
-	std::vector<std::pair<int, int>> locations;
-	int locationCount = 0;
+	std::vector<std::pair<int, int>> locations, tooClose;
+	int locationCount = 0, occupiedSpaces = 0;
 	for(int x = player.x - MAX_PLAYER_DIST_DEPTH; x <= player.x + MAX_PLAYER_DIST_DEPTH; x++) {
 		for(int y = player.y - MAX_PLAYER_DIST_DEPTH; y <= player.y + MAX_PLAYER_DIST_DEPTH; y++) {
-			if(level.getDistToPlayer(x, y) >= MAX_PLAYER_DIST_DEPTH)
+			float dist = level.getDistToPlayer(x, y);
+			if(!level.getWallTile(x, y).isEmpty())
 				continue;
-			// Do not spawn enemies too close to the player
-			int dist = std::abs(x - player.x) + std::abs(y - player.y);
-			if(dist <= 4)
+			if(dist >= float(MAX_PLAYER_DIST_DEPTH))
 				continue;
+			if(player.x == x && player.y == y)
+				continue;	
 			locationCount++;
-			if(enemyPositions.count({ x, y }))
+			if(enemyPositions.count({ x, y })) {
+				occupiedSpaces++;
 				continue;
+			}
+			// Do not spawn enemies too close to the player
+			if(dist <= 4.0f) {
+				tooClose.push_back({ x, y });
+				continue;
+			}
 			locations.push_back({ x, y });
 		}
 	}
 
-	int occupiedSpaces = locationCount - locations.size();
 	if(occupiedSpaces * 12 > locationCount)
 		return;
+
+	// If there are no locations far away to spawn an enemy, spawn one
+	// closer to the player than normally allowed
+	if(locations.empty() && !tooClose.empty()) {
+		for(int i = 0; i < count; i++) {
+			if(tooClose.empty())
+				break;
+			auto randEnemy = getRandEnemy(waveWeights, rand());
+			auto position = getRandLocation(tooClose);
+			auto enemy = randEnemy(position.first, position.second);
+			// Double the health of about 1 in 2 enemies in the survive/escape phases
+			if(currentObjective.goal == GameObjective::SURVIVE
+				|| currentObjective.goal == GameObjective::ESCAPE) {
+				if(rand() % 2 == 0) {
+					enemy->maxHealth *= 2;
+					enemy->health *= 2;
+				}
+			}
+			spawnEnemy(std::move(enemy));
+		}
+
+		return;
+	}
 
 	// No place to spawn any enemies, just drop a goo bomb on top of the player
 	if(locationCount == 0) {
@@ -436,10 +476,7 @@ void Game::spawnWave(float dt) {
 		if(locations.empty())
 			break;
 		auto randEnemy = getRandEnemy(waveWeights, rand());
-		int index = rand() % locations.size();
-		std::pair<int, int> position = locations.at(index);
-		locations.at(index) = locations.at(locations.size() - 1);
-		locations.pop_back();
+		auto position = getRandLocation(locations);
 		auto enemy = randEnemy(position.first, position.second);
 		// Double the health of about 1 in 2 enemies in the survive/escape phases
 		if(currentObjective.goal == GameObjective::SURVIVE
