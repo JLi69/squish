@@ -1,9 +1,9 @@
 #include "generate_level.hpp"
 #include <stack>
 
-const int CAVE_SIZE = 80;
-const int ROOM_DIST = 5;
-const int MARGIN = 16;
+constexpr int CAVE_SIZE = 80;
+constexpr int ROOM_DIST = 5;
+constexpr int MARGIN = 16;
 
 const EnemySpawnWeights CAVE_ENEMIES = {
 	{ 8, [](int x, int y) { return std::make_unique<Slime>(x, y); } },
@@ -104,6 +104,15 @@ static void createExitRoom(Level &level, Room exitRoom) {
 	level.setWallTile(exitRoom.x + 2, exitRoom.y - 2, "purple_energy_block");
 	level.setWallTile(exitRoom.x - 2, exitRoom.y + 2, "purple_energy_block");
 	level.setWallTile(exitRoom.x + 2, exitRoom.y + 2, "purple_energy_block");
+}
+
+static bool isAdjacentTo(Level &level, int x, int y, uint16_t tileId) {
+	for(int dx = -1; dx <= 1; dx++)
+		for(int dy = -1; dy <= 1; dy++)
+			if(level.getWallTile(x + dx, y + dy).tileId == tileId)
+				return true;
+
+	return false;
 }
 
 GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand) {
@@ -209,6 +218,7 @@ GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand) {
 		}
 	}
 
+	// Spawn enemies
 	std::set<std::pair<int, int>> cannotSpawn;
 	for(int x = -CAVE_SIZE; x <= CAVE_SIZE; x++) {
 		for(int y = -CAVE_SIZE; y <= CAVE_SIZE; y++) {
@@ -232,6 +242,27 @@ GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand) {
 				for(int dx = -1; dx <= 1; dx++)
 					for(int dy = -1; dy <= 1; dy++)
 						cannotSpawn.insert({ x + dx, y + dy });
+			}
+		}
+	}
+
+	// Spawn in goo ore and other features
+	for(int x = -CAVE_SIZE; x <= CAVE_SIZE; x++) {
+		for(int y = -CAVE_SIZE; y <= CAVE_SIZE; y++) {
+			if(level.getWallTile(x, y).tileId == tile("dirt").tileId)
+				if(levelGenRand() % 100 == 0)
+					level.setWallTile(x, y, "goo_ore");
+		}
+	}
+
+	// Spawn goo ore veins
+	for(int x = -CAVE_SIZE; x <= CAVE_SIZE; x++) {
+		for(int y = -CAVE_SIZE; y <= CAVE_SIZE; y++) {
+			if(level.getWallTile(x, y).tileId == tile("dirt").tileId
+				&& levelGenRand() % 4 == 0) {
+				// Check if it's adjacent to a goo ore
+				if(isAdjacentTo(level, x, y, tile("goo_ore").tileId))
+					level.setWallTile(x, y, tile("goo_ore"));
 			}
 		}
 	}

@@ -21,6 +21,7 @@ static nk_color getTileColor(Tile tile, const ColorMap &tileColors) {
 static ColorMap generateColorMap() {
 	return {
 		{ tile("dirt").tileId, nk_rgb(0x65, 0x43, 0x22) },
+		{ tile("goo_ore").tileId, nk_rgb(0x65, 0x43, 0x22) },
 		{ tile("crate").tileId, nk_rgb(0x65, 0x43, 0x22) },
 		
 		{ tile("teleporter").tileId, nk_rgb(0xd7, 0x8f, 0xff) },
