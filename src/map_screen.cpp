@@ -31,6 +31,9 @@ static ColorMap generateColorMap() {
 		{ tile("brick").tileId, nk_rgb(0x44, 0x44, 0x44) },
 		{ tile("stone_floor").tileId, nk_rgb(0x70, 0x70, 0x70) },
 		{ tile("stone").tileId, nk_rgb(0x70, 0x70, 0x70) },
+
+		{ tile("free_item").tileId, nk_rgb(0xff, 0xff, 0x0) },
+		{ tile("item").tileId, nk_rgb(0x0, 0x0, 0xaa) },
 	};
 }
 

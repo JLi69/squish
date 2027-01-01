@@ -214,7 +214,13 @@ GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand) {
 				continue;
 			if(x == room.x && y == room.y)
 				continue;
-			level.setWallTile(x, y, "crate");
+			int randval = levelGenRand() % 40;
+			if(randval == 0)
+				level.setWallTile(x, y, "free_item");
+			else if(randval < 12)
+				level.setWallTile(x, y, "item");
+			else
+				level.setWallTile(x, y, "crate");
 		}
 	}
 
@@ -249,9 +255,23 @@ GeneratedLevel genCaveLevel(std::mt19937 &levelGenRand) {
 	// Spawn in goo ore and other features
 	for(int x = -CAVE_SIZE; x <= CAVE_SIZE; x++) {
 		for(int y = -CAVE_SIZE; y <= CAVE_SIZE; y++) {
-			if(level.getWallTile(x, y).tileId == tile("dirt").tileId)
-				if(levelGenRand() % 100 == 0)
+			if(level.getWallTile(x, y).tileId == tile("dirt").tileId) {
+				if(levelGenRand() % 100 == 0) {
 					level.setWallTile(x, y, "goo_ore");
+					continue;
+				}
+
+				// Spawn item boxes
+				int randval = levelGenRand() % 500;
+				if(randval == 0) {
+					level.setWallTile(x, y, "free_item");
+					continue;
+				}
+				else if(randval < 5) {
+					level.setWallTile(x, y, "item");
+					continue;
+				}
+			}
 		}
 	}
 
