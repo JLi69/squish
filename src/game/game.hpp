@@ -11,7 +11,7 @@
 #include "gui.hpp"
 
 const int MAX_PLAYER_DIST_DEPTH = 16;
-constexpr int LAST_LEVEL = 4;
+constexpr int LAST_LEVEL = 2;
 
 struct Camera2D {
 	const float MIN_FOLLOW_DIST = 0.05f;
