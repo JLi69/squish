@@ -34,6 +34,12 @@ struct LevelUpdate {
 	LevelUpdate(int px, int py, LevelUpdateType update);
 };
 
+struct UpdatedTile {
+	LevelUpdateType type;
+	int x, y;
+	uint16_t tileId;
+};
+
 class Level {
 	TileMap floorTiles;
 	TileMap wallTiles;
@@ -74,7 +80,7 @@ public:
 	float getDistToPlayer(int x, int y) const;
 	float getDistToPlayerThruTiles(int x, int y) const;
 
-	void applyLevelUpdates(
+	std::vector<UpdatedTile> applyLevelUpdates(
 		std::stack<LevelUpdate> &levelUpdates,
 		std::set<std::pair<int, int>> &chunksToUpdate,
 		ParticleList &particles

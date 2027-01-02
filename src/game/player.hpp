@@ -2,6 +2,7 @@
 
 #include "actor.hpp"
 #include "particles.hpp"
+#include "dropped_item.hpp"
 
 const float DEFAULT_PLAYER_SCALE = 1.1f;
 const glm::vec2 DEFAULT_PLAYER_OFFSET = glm::vec2(0.0f, 0.4f);
@@ -30,4 +31,5 @@ public:
 	Color getMultColor() const;
 	float getGooBarProgress() const;
 	void setGooBarValue(float val);
+	bool pickupItem(DroppedItem item);
 };

@@ -40,6 +40,10 @@ void Game::restart() {
 	for(auto &particle : particles)
 		particle.reset();
 	particles.clear();
+	// Clear all items
+	for(auto &item : items)
+		item.reset();
+	items.clear();
 
 	// Reset the camera position
 	camera.pos = player.getDisplayPos();
@@ -60,6 +64,10 @@ void Game::loadFromGeneratedLevel(GeneratedLevel &genLevel) {
 	// Clear all particles
 	for(auto &particle : particles)
 		particle.reset();
+	// Clear all items
+	for(auto &item : items)
+		item.reset();
+	items.clear();
 	particles.clear();
 	level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
 	player.x = genLevel.playerx;
@@ -198,6 +206,17 @@ bool Game::pushBlocks(int prevx, int prevy, int &x, int &y) {
 				enemy->setDir(dirx, diry);
 		}
 
+		// Push items
+		for(auto &item : items) {
+			if(item == nullptr)
+				continue;
+			if(item->x == x + dirx && item->y == y + diry) {
+				item->activateTranslationAnimation(item->x, item->x + dirx, item->y, item->y + diry);
+				item->x += dirx;
+				item->y += diry;
+			}
+		}
+
 		Tile tile = level.getWallTile(x, y);
 		level.addPushedBlock(x, y, dirx, diry, level.getWallTile(x, y));
 		level.setWallTile(x, y, Tile());
@@ -273,6 +292,10 @@ EnemyList &Game::getEnemies() {
 
 ParticleList &Game::getParticles() {
 	return particles;
+}
+
+ItemList &Game::getItems() {
+	return items;
 }
 
 float Game::getTime() const {

@@ -230,11 +230,12 @@ float Level::getDistToPlayerThruTiles(int x, int y) const {
 	return distToPlayerThruTiles.at({ x, y });
 }
 
-void Level::applyLevelUpdates(
+std::vector<UpdatedTile> Level::applyLevelUpdates(
 	std::stack<LevelUpdate> &levelUpdates,
 	std::set<std::pair<int, int>> &chunksToUpdate,
 	ParticleList &particles
 ) {
+	std::vector<UpdatedTile> updated;
 	while(!levelUpdates.empty()) {
 		LevelUpdate update = levelUpdates.top();
 		const Tile tile = getWallTile(update.position.x, update.position.y);
@@ -242,12 +243,20 @@ void Level::applyLevelUpdates(
 		switch(update.updateType) {
 		case LevelUpdateType::DESTROY:
 			if(!tile.indestructible && !tile.isEmpty()) {
+				Tile tile = getWallTile(update.position.x, update.position.y);
 				setWallTile(update.position.x, update.position.y, Tile());
 				glm::vec2 center = glm::vec2(
 					float(update.position.x) + 0.5f,
 					float(update.position.y) + 0.5f
 				);
 				addTileParticles(particles, rand() % 8 + 8, center, tile);
+
+				updated.push_back({
+					.type = LevelUpdateType::DESTROY,
+					.x = update.position.x,
+					.y = update.position.y,
+					.tileId = tile.tileId,
+				});
 			}
 		
 			// Destroy any pushed tiles as well
@@ -301,6 +310,8 @@ void Level::applyLevelUpdates(
 		}
 		levelUpdates.pop();
 	}
+
+	return updated;
 }
 
 bool Level::getDiscovered(int x, int y) const {

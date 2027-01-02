@@ -48,3 +48,9 @@
 	"pitch" = "1.0";
 	"gain" = "0.15";
 }
+
+"pickup" {
+	"path" = "assets/sfx/pickup.wav";
+	"pitch" = "1.2";
+	"gain" = "1.5";
+}

@@ -8,3 +8,7 @@ float randf() {
 float randf_range(float lower, float upper) {
 	return lower + (upper - lower) * randf();
 }
+
+int rand_range(int lower, int upper) {
+	return lower + rand() % (upper - lower + 1);
+}

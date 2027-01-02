@@ -4,6 +4,8 @@
 #include "audio.hpp"
 #include "gui.hpp"
 
+constexpr float ICON_SCALE = 1.5f;
+
 // Remove nullptr instances from a vector of unique_ptrs, stop when maxRemove
 // items are removed. However, if maxRemove is negative, remove all nullptr
 // instances.
@@ -128,7 +130,7 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 	if(player.getGooBarProgress() == 1.0f && getKeyInputState(GLFW_KEY_Z) == JUST_PRESSED) {
 		player.setGooBarValue(0.0f);
 		player.gooBombCount++;
-		hud.gooBombScale = 1.5f;
+		hud.gooBombScale = ICON_SCALE;
 	}
 
 	// Place a goo bomb
@@ -141,7 +143,7 @@ void Game::processInput(std::stack<LevelUpdate> &levelUpdates) {
 				canPlaceBomb = false;
 		}
 		if(canPlaceBomb) {
-			hud.gooBombScale = 1.5f;
+			hud.gooBombScale = ICON_SCALE;
 			enemies.push_back(std::make_unique<Bomb>(player.x, player.y));
 			player.gooBombCount--;
 		}
@@ -203,6 +205,22 @@ void Game::updatePlayer(float dt) {
 		player.activateTranslationAnimation(prevx, player.x, prevy, player.y);
 		level.updateDistToPlayerMap(player.x, player.y, MAX_PLAYER_DIST_DEPTH);
 		level.discoverTiles(player.x, player.y, DISCOVER_RADIUS);
+
+		for(auto &item : items) {
+			if(item == nullptr)
+				continue;
+			int prevGooCoins = player.gooCoins,
+				prevBombs = player.gooBombCount;
+			if(player.pickupItem(*item)) {
+				item.reset();
+				SNDSRC->playid("pickup");
+			}
+
+			if(prevBombs != player.gooBombCount)
+				hud.gooBombScale = ICON_SCALE;
+			if(prevGooCoins != player.gooCoins)
+				hud.gooCoinScale = ICON_SCALE;
+		}
 	}
 }
 
@@ -243,7 +261,7 @@ void Game::updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates) {
 			unsigned int gooCoinCount = enemy->getGooCoins();
 			if(gooCoinCount > 0) {
 				player.gooCoins += gooCoinCount;
-				hud.gooCoinScale = 1.5f;
+				hud.gooCoinScale = ICON_SCALE;
 			}
 			enemy->squish(particles);
 			enemy.reset();
@@ -303,6 +321,18 @@ void Game::updateParticles(float dt) {
 			continue;
 		}
 		particle->update(dt);
+	}
+}
+
+void Game::updateItems(float dt) {
+	for(auto &item : items) {
+		if(item == nullptr)
+			continue;
+		if(!level.getWallTile(item->x, item->y).isEmpty()) {
+			item.reset();
+			continue;
+		}
+		item->update(dt);
 	}
 }
 
@@ -391,8 +421,15 @@ void Game::update(float dt) {
 		SNDSRC->playid("dig", glm::vec3(player.getDisplayPos(), 0.0f));
 		levelUpdates.push(LevelUpdate(player.x, player.y, LevelUpdateType::DESTROY));
 	}
-	level.applyLevelUpdates(levelUpdates, chunkUpdateList, particles);
+	auto updates = level.applyLevelUpdates(levelUpdates, chunkUpdateList, particles);
+	for(const auto &update : updates) {
+		// Drop items
+		if(update.type == LevelUpdateType::DESTROY
+			&& update.tileId == tile("goo_ore").tileId)
+			items.push_back(std::make_unique<DroppedItem>("goo_coin", update.x, update.y));
+	}
 	updateParticles(dt);
+	updateItems(dt);
 
 	for(const auto &chunkpos : chunkUpdateList)
 		chunksToUpdate.push(chunkpos);
@@ -403,6 +440,7 @@ void Game::update(float dt) {
 
 	cleanupList(enemies);
 	cleanupList(particles);
+	cleanupList(items);
 
 	// Spawn in new enemies
 	spawnWave(dt);

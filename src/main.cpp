@@ -108,6 +108,7 @@ void display(Game &game, int w, int h) {
 		displaySprite(player.sprite, playerPos, game.getLevel(), windowCamMat);
 	}
 
+	// Display enemies
 	SHADERS->getShader("sprite_shader").use();
 	SHADERS->getShader("sprite_shader").uniformVec4("multColor", colors::WHITE);
 	SHADERS->getShader("sprite_shader").uniformVec4("color", colors::BLACK);
@@ -141,6 +142,16 @@ void display(Game &game, int w, int h) {
 		}
 	}
 
+	// Display dropped items
+	for(const auto &item : game.getItems()) {
+		if(item == nullptr)
+			continue;
+		glm::vec2 displayPos = item->getDisplayPos();
+		if(displaySprite(item->sprite, displayPos, game.getLevel(), windowCamMat))
+			spriteCount++;
+	}
+
+	// Display particles
 	selectTexture("flat_sprite_shader", glm::vec2(1.0f), glm::vec2(1.0f));
 	unsigned int particleCount = 0;
 	for(const auto &particle : game.getParticles()) {

@@ -8,6 +8,7 @@
 #include "generate_level.hpp"
 #include "player.hpp"
 #include "particles.hpp"
+#include "dropped_item.hpp"
 #include "gui.hpp"
 
 const int MAX_PLAYER_DIST_DEPTH = 16;
@@ -65,17 +66,23 @@ struct GameObjective {
 class Game {
 	bool paused = false;
 	float time = 0.0f, gameTime = 0.0f;
-	Level level = Level(-8, -8, 8, 8);
+	
+	Level level = Level(-8, -8, 8, 8);	
 	EnemyList enemies;
 	ParticleList particles;
+	ItemList items;
 	Player player = Player(0, 0);
+	
 	GameObjective currentObjective;
+	
 	TileVaos tileVaos;
 	Camera2D camera = Camera2D();
+	
 	std::string interactText = "";
 	Color interactTextColor = colors::WHITE;
-	int currentDialog = 0;
+	
 	std::mt19937 levelGenRand;
+	int currentDialog = 0;
 	int currentLevel = 0, enemiesKilled = 0;
 
 	void movePlayer();
@@ -86,6 +93,7 @@ class Game {
 	void updatePlayer(float dt);
 	void updateEnemies(float dt, std::stack<LevelUpdate> &levelUpdates);
 	void updateParticles(float dt);
+	void updateItems(float dt);
 
 	void setInteractText();
 
@@ -116,7 +124,8 @@ public:
 	const GameObjective &getObjective();
 
 	EnemyList &getEnemies();
-	ParticleList &getParticles();	
+	ParticleList &getParticles();
+	ItemList &getItems();
 
 	void loadFromGeneratedLevel(GeneratedLevel &genLevel);
 	float getTime() const;

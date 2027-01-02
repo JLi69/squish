@@ -1,6 +1,7 @@
 #include "player.hpp"
 #include <algorithm>
 #include "audio.hpp"
+#include "random_utils.hpp"
 
 const float PLAYER_DAMAGE_FLASH_TIME = 0.5f;
 
@@ -88,4 +89,14 @@ float Player::getGooBarProgress() const {
 
 void Player::setGooBarValue(float val) {
 	gooBarProgress = std::clamp(val, 0.0f, 1.0f);
+}
+
+bool Player::pickupItem(DroppedItem item) {
+	if(x != item.x || y != item.y)
+		return false;
+	if(item.getId() == "goo_coin") {
+		gooCoins += rand_range(2, 5);
+		return true;
+	}
+	return true;
 }
